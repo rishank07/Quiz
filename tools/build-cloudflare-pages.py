@@ -222,7 +222,8 @@ def compact_pdf_page_tree(raw):
     return raw + suffix
 
 
-def inject_route_compatibility(path, relative, quiz_style_url=None, rapid_script_url=None, curated=None):
+def inject_route_compatibility(path, relative, quiz_style_url=None, rapid_script_url=None,
+                               curated=None, practice_navigation=None):
     # Pages removes .html from URLs. Restore the existing URL in history before
     # app scripts read it, so saved routes, back navigation and deep links agree.
     # This is a history update, not a network redirect.
@@ -240,6 +241,11 @@ def inject_route_compatibility(path, relative, quiz_style_url=None, rapid_script
     else:
         # Some existing content documents omit an explicit head tag.
         source = script + source
+    if practice_navigation and relative.parts[0] == "Original Practice":
+        tag = '<script id="efp-practice-navigation">' + practice_navigation + '</script>'
+        source, count = re.subn(r'</head\s*>', lambda m: tag + m[0], source, count=1, flags=re.I)
+        if count != 1:
+            raise ValueError("Missing Original Practice head: " + relative.as_posix())
     if quiz_style_url:
         # A direct content-versioned stylesheet also updates browsers whose
         # cached page loaders still request an older quiz asset URL.
@@ -444,12 +450,14 @@ def build(output):
     rapid_script_url = "/_cf-assets/rapid-practice-" + digest(rapid_runtime)[:16] + ".js"
     write(output / rapid_script_url.lstrip("/"), rapid_runtime)
     publish_computer_pyq_scripts(output)
+    practice_navigation = (ROOT / "Original Practice/practice-navigation.js").read_text(encoding="utf-8")
     curated_catalog = json.loads((ROOT / "tools/data/ca-curated-options-20261104.json").read_text())
     delivered = set()
     for path in list(output.rglob("*.html")):
         relative = path.relative_to(output)
         curated = curated_catalog.get(relative.as_posix())
-        inject_route_compatibility(path, relative, quiz_style_url, rapid_script_url, curated)
+        inject_route_compatibility(path, relative, quiz_style_url, rapid_script_url, curated,
+                                   practice_navigation)
         if curated is not None:
             delivered.add(relative.as_posix())
     if delivered != set(curated_catalog):

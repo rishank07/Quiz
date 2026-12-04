@@ -33,12 +33,13 @@ function withPyqChapter(chapter,open){
  var navigation=++pyqNavigation;
  setPyqLoadStatus("");
  if(chapters[chapter]){open();return}
- pyqBank.loadChapter(chapter).then(function(sections){
+ var loading=pyqBank.loadChapter(chapter).then(function(sections){
   chapters[chapter]=sections;
   if(navigation===pyqNavigation)open();
  },function(){
   if(navigation===pyqNavigation)setPyqLoadStatus("Could not load this chapter. Select it again to retry. / अध्याय लोड नहीं हुआ। फिर से चुनें।");
  });
+ if(window.EFPPracticeNavigation)window.EFPPracticeNavigation.holdFor(loading);
 }
 function pyqReadyForSearch(){
  if(state.screen!=="quiz"||pyqSearchReady)return true;
