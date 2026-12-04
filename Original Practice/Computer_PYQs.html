@@ -81,6 +81,9 @@ const PYQ_SUBJECT = PYQ_BANK.subject;
 const MASTER = { [PYQ_SUBJECT]: Object.fromEntries(PYQ_BANK.names.map(name => [name, null])) };
 const CHAPTER_HI = { [PYQ_SUBJECT]: PYQ_BANK.chapterHindi };
 
+let finishPyqStartup;
+const pyqStartup = new Promise(resolve => { finishPyqStartup = resolve; });
+
 let state = {
     screen: 'chapters',
     subject: PYQ_SUBJECT,
@@ -252,14 +255,29 @@ function goToChapters(subject) {
     render(); window.scrollTo({top:0});
 }
 function goToQuiz(chapterName) {
+    const sections = MASTER[state.subject][chapterName];
+    if (!sections) {
+        // The chapter list can paint while the shared runtime is downloading.
+        const pending = pyqStartup.then(() => {
+            if (state.screen !== 'chapters') return;
+            if (goToQuiz !== openPyqBeforeRuntime) return goToQuiz(chapterName);
+            const status = document.getElementById('pyq-load-status');
+            status.textContent = 'Could not start the quiz. Reload this page to retry. / क्विज़ शुरू नहीं हुई। पेज दोबारा खोलें।';
+            status.hidden = false;
+        });
+        if (window.EFPPracticeNavigation) window.EFPPracticeNavigation.holdFor(pending);
+        return pending;
+    }
     state.screen = 'quiz';
     state.chapterName = chapterName;
-    state.quizData = MASTER[state.subject][chapterName];
+    state.quizData = sections;
     state.currentSection = 0;
     state.score = { correct: 0, wrong: 0, attempted: 0 };
     state.shuffleMap = {};
     render(); window.scrollTo({top:0});
 }
+
+const openPyqBeforeRuntime = goToQuiz;
 
 function render() {
     const app = document.getElementById('app');
@@ -271,5 +289,6 @@ render();
 </script>
 <script src="../search-logic.js?v=20260904v8"></script>
 <script src="./original-practice.js?v=20261204pyqchapters1"></script>
+<script>finishPyqStartup();</script>
 </body>
 </html>

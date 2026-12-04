@@ -40,6 +40,7 @@ function withPyqChapter(chapter,open){
   if(navigation===pyqNavigation)setPyqLoadStatus("Could not load this chapter. Select it again to retry. / अध्याय लोड नहीं हुआ। फिर से चुनें।");
  });
  if(window.EFPPracticeNavigation)window.EFPPracticeNavigation.holdFor(loading);
+ return loading;
 }
 function pyqReadyForSearch(){
  if(state.screen!=="quiz"||pyqSearchReady)return true;
@@ -628,7 +629,7 @@ function openPracticeQuiz(chapterName){
  var from=state.screen;clearTransientAttempt();markVisited(state.subject,chapterName);baseGoToQuiz(chapterName);restoreAppAttempt(false);render();syncUrl("quiz",!opHistoryRestoring&&from!=="quiz");track("original_practice_chapter_open",{practice:CFG.label,subject:state.subject,chapter:chapterName})
 }
 goToQuiz=function(chapterName){
- if(pyqBank)withPyqChapter(chapterName,function(){openPracticeQuiz(chapterName)});
+ if(pyqBank)return withPyqChapter(chapterName,function(){openPracticeQuiz(chapterName)});
  else openPracticeQuiz(chapterName);
 };
 function applyDeepLink(){try{var p=new URLSearchParams(location.search),s=p.get("subject"),c=p.get("chapter"),sec=Number(p.get("section")||1),q=Number(p.get("q")||0);if(s&&MASTER[s]){state.subject=s;if(c&&MASTER[s][c]){markVisited(s,c);state.screen="quiz";state.chapterName=c;state.quizData=MASTER[s][c];if(!Number.isFinite(sec)||sec<1)sec=1;state.currentSection=Math.min(state.quizData.length-1,Math.max(0,Math.floor(sec)-1));state.score={correct:0,wrong:0,attempted:0};state.shuffleMap={};state.answerMap={};if(Number.isFinite(q)&&q>=1&&state.quizData[state.currentSection]&&q<=state.quizData[state.currentSection].questions.length)pendingDeepQuestion=Math.floor(q)-1}else{state.screen="chapters";state.chapterName=null;state.quizData=null}}}catch(e){}}
