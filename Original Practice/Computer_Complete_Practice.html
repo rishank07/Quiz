@@ -141,7 +141,7 @@
         }
 
         .computer-pyq-card:focus-visible {
-            outline: 3px solid var(--gold);
+            outline: 3px solid #2563eb;
             outline-offset: 3px;
         }
     </style>
@@ -195,9 +195,9 @@
             return m ? m[1] : '';
         }
 
-        function subjectCardContent(icon, title, description, questions, progress = '') {
+        function subjectCardContent(icon, title, description, questions, progress = '', gradient = 'from-amber-700 to-yellow-600') {
             return `
-                    <div class="bg-gradient-to-br from-amber-700 to-yellow-600 p-6 text-white">
+                    <div class="bg-gradient-to-br ${gradient} p-6 text-white">
                         <div class="text-4xl mb-2" aria-hidden="true">${icon}</div>
                         <div class="text-xl font-bold">${title}</div>
                     </div>
@@ -241,7 +241,7 @@
                 ${subjectCardContent(computer.icon, 'Computer', computer.desc, questions)}
             </div>
             <a href="./Computer_PYQs.html" class="computer-pyq-card card-hover rounded-2xl overflow-hidden shadow-lg bg-white border border-gray-200">
-                ${subjectCardContent('📝', 'Computer PYQs', 'पिछले वर्षों के प्रश्न · ' + PYQ_CHAPTERS + ' Chapters', PYQ_QUESTIONS, pyqProgress())}
+                ${subjectCardContent('📝', 'Computer PYQs', 'पिछले वर्षों के प्रश्न · ' + PYQ_CHAPTERS + ' Chapters', PYQ_QUESTIONS, pyqProgress(), 'from-indigo-800 to-blue-600')}
             </a>
         </div>
         <div class="text-center mt-10 text-xs text-gray-400">examfusionprep.com &middot; works fully offline once loaded</div>

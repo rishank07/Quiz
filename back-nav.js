@@ -969,6 +969,8 @@
         }
       }
 
+      // Computer PYQs starts at the chapter list. Its parent is the Computer page.
+      if (state.screen === "chapters" && window.EFPComputerPyqBank) return false;
       if (state.screen === "chapters" && typeof goHome === "function") {
         consumeBackEvent(event);
         goHome();

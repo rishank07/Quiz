@@ -15,7 +15,7 @@ window.EFP_ORIGINAL_PRACTICE_INDEX = [{"title":"ExamFusion Prep Original Practic
 {"title":"14. Artificial Intelligence, AI Tools & IndiaAI","hi":"कृत्रिम बुद्धिमत्ता, AI उपकरण और IndiaAI","url":"./Computer_Complete_Practice.html?subject=Computer&chapter=14.+Artificial+Intelligence%2C+AI+Tools+%26+IndiaAI","section":"Original Practice","breadcrumb":"Original Practice / Computer","leaf":true}];
 
 window.EFP_ORIGINAL_PRACTICE_INDEX.push(
-{"title":"Computer PYQs / पिछले वर्षों के प्रश्न","hi":"कंप्यूटर के पिछले वर्षों के प्रश्न","url":"./Computer_PYQs.html","section":"Original Practice","breadcrumb":"Original Practice / Computer / PYQs","leaf":false},
+{"title":"Computer PYQs / पिछले वर्षों के प्रश्न","hi":"कंप्यूटर के पिछले वर्षों के प्रश्न","url":"./Computer_PYQs.html","section":"Original Practice","breadcrumb":"Original Practice / Computer","leaf":false},
 {"title":"1. Introduction of Computer","hi":"कंप्यूटर का परिचय","url":"./Computer_PYQs.html?subject=Computer+PYQs&chapter=1.+Introduction+of+Computer","section":"Original Practice","breadcrumb":"Original Practice / Computer / PYQs","leaf":true},
 {"title":"2. Development of Computer","hi":"कंप्यूटर का विकास","url":"./Computer_PYQs.html?subject=Computer+PYQs&chapter=2.+Development+of+Computer","section":"Original Practice","breadcrumb":"Original Practice / Computer / PYQs","leaf":true},
 {"title":"3. Input & Output","hi":"इनपुट और आउटपुट","url":"./Computer_PYQs.html?subject=Computer+PYQs&chapter=3.+Input+%26+Output","section":"Original Practice","breadcrumb":"Original Practice / Computer / PYQs","leaf":true},

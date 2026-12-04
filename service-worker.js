@@ -1,5 +1,5 @@
 // Shared search recovery and cache refresh across browsers and device layouts.
-const CACHE_VERSION = "efp-pwa-20261201vedicmaths1";
+const CACHE_VERSION = "efp-pwa-20261204pyqchapters1";
 // The static Pages build enables direct extensionless network requests.
 const PAGES_ROUTES = false;
 const QUIZ_SCORE_REVISION = "20261113pyqrefresh1";
@@ -19,7 +19,7 @@ const DESKTOP_SEARCH_ENTRY_BOOTSTRAP =
 const FRESH_ORIGINAL_PRACTICE =
   /^\/Original%20Practice(?:\/(?:index(?:\.html)?|(?:all-chapters|Computer_Complete_Practice|Computer_PYQs|Mixed_Practice|(?:History|Polity|Science|Geography|Economics|Environment_Ecology|Static_GK)_Complete_Practice)(?:\.html)?)?)?$/;
 const REVISED_ORIGINAL_BANK = /^\/Original%20Practice\/(?:History|Polity|Science|Geography|Economics|Environment_Ecology|Static_GK)_Complete_Practice(?:\.html)?$/;
-const COMPUTER_PRACTICE_PAGES = /^\/Original%20Practice\/(?:Computer_Complete_Practice|Mixed_Practice)(?:\.html)?$/;
+const COMPUTER_PRACTICE_PAGES = /^\/Original%20Practice\/(?:Computer_Complete_Practice|Computer_PYQs|Mixed_Practice)(?:\.html)?$/;
 const FRESH_BIHAR_MAP_PAGES = /^\/Bihar%20Special\/Bihar%20(?:Special|GK%20Map)(?:\.html)?$/;
 const FRESH_CHAPTER_HUBS = /^\/(?:Mind%20Maps\/SubjectName|Current%20Affairs\/Topic%20Names(?:\/Rapid%20Practice)?)(?:\.html)?$/;
 const BIHAR_MAP_STYLE_PATH = "/Bihar%20Special/bihar-map.css";
@@ -108,7 +108,7 @@ const APP_SHELL = [
   "/Original%20Practice/original-practice.js?v=20261114politylanguage1",
   "/Original%20Practice/computer-bank.js?v=20261114computerrefresh1",
   "/Original%20Practice/english-practice.js?v=20261007continue1",
-  "/Original%20Practice/original-practice-index.js?v=20261113computerpyqs2",
+  "/Original%20Practice/original-practice-index.js?v=20261204pyqchapters1",
   "/Crux-Tricks/index.html",
   "/Crux-Tricks/all-topics.html",
   "/Crux-Tricks/viewer.html",
@@ -853,15 +853,6 @@ self.addEventListener("fetch", (event) => {
 
   if (/^\/_cf-assets\/[a-f0-9]{24}\/part-\d{4}\.bin$/.test(url.pathname)) {
     event.respondWith(immutablePdfPart(event));
-    return;
-  }
-
-  // Mixed Practice fetches the same versioned PYQ page as its question bank.
-  if (/^\/Original%20Practice\/Computer_PYQs(?:\.html)?$/.test(url.pathname)) {
-    const key = new Request(url.origin + "/Original%20Practice/Computer_PYQs.html");
-    event.respondWith(caches.open(CACHE_VERSION).then((cache) =>
-      cachedNetworkFirst(event, navigationRequest(request), cache, { cache: "no-cache" },
-        { key, preferCache: true })));
     return;
   }
 

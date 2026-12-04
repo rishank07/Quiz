@@ -16,6 +16,46 @@ var CONFIGS={
 if(!/\.html$/.test(PAGE_FILE)&&CONFIGS[PAGE_FILE+".html"])PAGE_FILE+=".html";
 var CFG=CONFIGS[PAGE_FILE]||{slug:"practice",label:"Practice"};
 var bankMigration=window.EFPOriginalBankMigration;
+var pyqBank=CFG.slug==="computer-pyqs"&&window.EFPComputerPyqBank;
+var pyqNavigation=0;
+var pyqSearchLoad=null;
+var pyqSearchReady=false;
+
+function setPyqLoadStatus(message){
+ var status=document.getElementById("pyq-load-status");
+ if(!status)return;
+ status.textContent=message;
+ status.hidden=!message;
+}
+function withPyqChapter(chapter,open){
+ var chapters=MASTER[pyqBank.subject];
+ if(!Object.hasOwn(chapters,chapter))return;
+ var navigation=++pyqNavigation;
+ setPyqLoadStatus("");
+ if(chapters[chapter]){open();return}
+ pyqBank.loadChapter(chapter).then(function(sections){
+  chapters[chapter]=sections;
+  if(navigation===pyqNavigation)open();
+ },function(){
+  if(navigation===pyqNavigation)setPyqLoadStatus("Could not load this chapter. Select it again to retry. / अध्याय लोड नहीं हुआ। फिर से चुनें।");
+ });
+}
+function pyqReadyForSearch(){
+ if(state.screen!=="quiz"||pyqSearchReady)return true;
+ if(!pyqSearchLoad){
+  // The search dock can step across the whole book. Load the other chapters
+  // only when a question search opens it.
+  pyqSearchLoad=Promise.allSettled(pyqBank.names.map(function(chapter){
+   return pyqBank.loadChapter(chapter).then(function(sections){
+    MASTER[pyqBank.subject][chapter]=sections;
+   });
+  })).then(function(){
+   pyqSearchReady=true;
+   if(window.EFP_SEARCH_CONTEXT)window.EFP_SEARCH_CONTEXT.refresh();
+  });
+ }
+ return false;
+}
 
 /* Polity Chapter 11 exact-question deduplication, 2026-11-13.
    Original entries and answer choices are retained for every unique question. */
@@ -368,7 +408,7 @@ function syncUrl(mode,push){
   if(searchRestore)u.searchParams.set("efSearchRestore",searchRestore);
   if(searchQuery)u.searchParams.set("efSearchQuery",searchQuery);
   if(searchQuery&&searchFrom)u.searchParams.set("from",searchFrom);
-  if(mode!=="home"&&state.subject)u.searchParams.set("subject",state.subject);
+  if(mode!=="home"&&state.subject&&!(pyqBank&&mode==="chapters"))u.searchParams.set("subject",state.subject);
   if(mode==="quiz"&&state.chapterName){u.searchParams.set("chapter",state.chapterName);u.searchParams.set("section",String((state.currentSection||0)+1))}
   var previous=history.state,hasParent=push?true:!!(previous&&previous[OP_HISTORY_KEY]===true&&previous.hasParent);
   var entry=opHistoryEntry(mode,hasParent);
@@ -403,7 +443,12 @@ function restoreOriginalPracticeHistory(entry){
  }catch(e){}finally{opHistoryRestoring=false}
 }
 window.addEventListener("popstate",function(event){
- if(event.state&&event.state[OP_HISTORY_KEY]===true)restoreOriginalPracticeHistory(event.state);
+ if(pyqBank){pyqNavigation++;setPyqLoadStatus("")}
+ var entry=event.state;
+ if(!entry||entry[OP_HISTORY_KEY]!==true)return;
+ if(pyqBank&&entry.screen==="quiz"&&entry.subject===pyqBank.subject){
+  withPyqChapter(entry.chapter,function(){restoreOriginalPracticeHistory(entry)});
+ }else restoreOriginalPracticeHistory(entry);
 });
 
 function efpSeoCountQuestions(subject,chapter){
@@ -431,7 +476,7 @@ function efpApplySeoMeta(){
    title=clean+" MCQ Practice | ExamFusion Prep";
    desc="Practice "+clean+(count?" with "+count+" questions":"")+" in ExamFusion Prep Original Practice. Bilingual competitive-exam questions with answers and explanations.";
   }else if(state.screen==="chapters"&&state.subject){
-   canonical.searchParams.set("subject",state.subject);
+   if(!pyqBank)canonical.searchParams.set("subject",state.subject);
    title=state.subject+" Practice Questions | ExamFusion Prep";
    desc="Practice "+state.subject+" chapter-wise questions in ExamFusion Prep Original Practice with bilingual explanations, bookmarks and progress tracking.";
   }else{
@@ -450,7 +495,7 @@ function efpApplySeoMeta(){
  }catch(e){}
 }
 
-function addTopbar(){var app=document.getElementById("app");if(!app||app.querySelector(".efp-op-topbar"))return;var bar=document.createElement("div");bar.className="efp-op-topbar";bar.innerHTML=(CFG.slug==="computer-pyqs"?'<a href="./Computer_Complete_Practice.html">Computer</a>':'')+'<a href="./index.html">Original Practice Home</a><a href="../index.html">ExamFusion Home</a><button type="button" id="efpOpDark" hidden aria-hidden="true" tabindex="-1">Dark Mode: <span>OFF</span></button>';app.insertBefore(bar,app.firstChild);var btn=bar.querySelector("#efpOpDark");function sync(){var on=false;try{on=localStorage.getItem("efp_black_mode")==="on"}catch(e){}btn.querySelector("span").textContent=on?"ON":"OFF"}sync();document.addEventListener("efp-black-mode-changed",sync)}
+function addTopbar(){var app=document.getElementById("app");if(!app||app.querySelector(".efp-op-topbar"))return;var bar=document.createElement("div");bar.className="efp-op-topbar";bar.innerHTML=(CFG.slug==="computer-pyqs"&&(!pyqBank||state.screen==="quiz")?'<a href="./Computer_Complete_Practice.html">Computer</a>':'')+'<a href="./index.html">Original Practice Home</a><a href="../index.html">ExamFusion Home</a><button type="button" id="efpOpDark" hidden aria-hidden="true" tabindex="-1">Dark Mode: <span>OFF</span></button>';app.insertBefore(bar,app.firstChild);var btn=bar.querySelector("#efpOpDark");function sync(){var on=false;try{on=localStorage.getItem("efp_black_mode")==="on"}catch(e){}btn.querySelector("span").textContent=on?"ON":"OFF"}sync();document.addEventListener("efp-black-mode-changed",sync)}
 var opFullSearchClient=null;
 function getOpFullSearchClient(){
  if(opFullSearchClient)return opFullSearchClient;
@@ -486,7 +531,7 @@ function searchPanel(subjectOnly){
 function escapeHtml(v){return String(v).replace(/[&<>\"]/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]})}
 function addProgress(subject,host){if(!host)return;var total=Object.keys(MASTER[subject]||{}).length,done=countVisited(subject),pct=total?Math.round(done*100/total):0;var wrap=document.createElement("div");wrap.className="efp-op-progress";wrap.innerHTML='<div class="efp-op-progress-head"><span>Chapter progress / अध्याय प्रगति: '+done+' / '+total+'</span><button class="efp-op-progress-reset" type="button">Reset</button></div><div class="efp-op-progress-track"><div class="efp-op-progress-fill" style="width:'+pct+'%"></div></div>';wrap.querySelector("button").addEventListener("click",function(){if(confirm("Reset opened-chapter progress for "+CFG.label+"?")){localStorage.removeItem(PROGRESS_KEY);render()}});host.appendChild(wrap)}
 function enhanceHome(){var root=document.querySelector("#app .max-w-5xl");if(!root)return;var header=root.querySelector(".text-center.mb-10");if(header)header.insertAdjacentElement("afterend",searchPanel(null));var cards=root.querySelectorAll('div[onclick^="goToChapters"]');var subjects=Object.keys(MASTER);cards.forEach(function(card,i){var s=subjects[i];if(!s)return;card.setAttribute("role","button");card.setAttribute("tabindex","0");card.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goToChapters(s)}});var p=document.createElement("span");p.className="efp-op-card-progress";p.textContent=countVisited(s)+" / "+Object.keys(MASTER[s]).length+" chapters opened";var target=card.querySelector(".p-5")||card;p && target.appendChild(p)});if(CFG.slug==="computer-pyqs")return;var note=document.createElement("div");note.className="efp-op-original-note";note.textContent="यह अभ्यास सामग्री ExamFusion Prep द्वारा प्रतियोगी परीक्षाओं की तैयारी के लिए स्वतंत्र रूप से तैयार की गई है।";root.appendChild(note)}
-function enhanceChapters(){var root=document.querySelector("#app .max-w-4xl");if(!root||!state.subject)return;var header=root.querySelector(".mb-6");if(header){var holder=document.createElement("div");header.insertAdjacentElement("afterend",holder);addProgress(state.subject,holder);holder.insertAdjacentElement("afterend",searchPanel(state.subject))}var cards=root.querySelectorAll('div[onclick^="goToQuiz"]'),names=Object.keys(MASTER[state.subject]||{});cards.forEach(function(card,i){var c=names[i];if(!c)return;card.setAttribute("role","button");card.setAttribute("tabindex","0");card.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goToQuiz(c)}});if(isVisited(state.subject,c))card.classList.add("efp-op-visited")})}
+function enhanceChapters(){var root=document.querySelector("#app .max-w-4xl");if(!root||!state.subject)return;var header=root.querySelector(".mb-6");if(header){var holder=document.createElement("div");header.insertAdjacentElement("afterend",holder);addProgress(state.subject,holder);holder.insertAdjacentElement("afterend",searchPanel(state.subject))}var cards=root.querySelectorAll('[onclick^="goToQuiz"]'),names=Object.keys(MASTER[state.subject]||{});cards.forEach(function(card,i){var c=names[i];if(!c)return;if(card.tagName!=="BUTTON"){card.setAttribute("role","button");card.setAttribute("tabindex","0");card.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goToQuiz(c)}})}if(isVisited(state.subject,c))card.classList.add("efp-op-visited")})}
 function toggleBookmark(qi,button){var b=getBookmarks(),k=qKey(qi);if(b[k])delete b[k];else b[k]=true;saveBookmarks(b);track("original_practice_bookmark",{subject:state.subject,chapter:state.chapterName,bookmarked:!!b[k]});applyBookmarkFilter();updateBookmarkBar()}
 function updateBookmarkBar(){var bar=document.querySelector(".efp-op-bookmarkbar");if(!bar)return;var meta=bar.querySelector(".efp-op-bookmark-meta");if(meta)meta.textContent="⭐ "+pageBookmarkCount()+" saved on this subject page";var btn=bar.querySelector(".efp-op-bookmark-filter");if(btn){btn.classList.toggle("active",bookmarkOnly);btn.textContent=bookmarkOnly?"Show all questions":"Bookmarked only"}}
 function applyBookmarkFilter(){var b=getBookmarks(),cards=document.querySelectorAll("#questions-container > [id^='q-']"),shown=0;cards.forEach(function(card){var qi=Number((card.id||"").replace("q-","")),yes=!!b[qKey(qi)];var star=card.querySelector(".efp-op-star");if(star){star.textContent=yes?"★":"☆";star.classList.toggle("is-bookmarked",yes);star.setAttribute("aria-label",yes?"Remove bookmark":"Bookmark this question")}var hide=bookmarkOnly&&!yes;card.classList.toggle("efp-op-bookmark-hidden",hide);if(!hide)shown++});var empty=document.querySelector(".efp-op-empty");if(empty)empty.classList.toggle("show",bookmarkOnly&&shown===0)}
@@ -576,17 +621,24 @@ var baseGoToChapters=goToChapters;goToChapters=function(subject){
  }
  var from=state.screen;clearTransientAttempt();baseGoToChapters(subject);syncUrl("chapters",!opHistoryRestoring&&from==="home");track("original_practice_subject_open",{practice:CFG.label,subject:subject})
 };
-var baseGoToQuiz=goToQuiz;goToQuiz=function(chapterName){
+var baseGoToQuiz=goToQuiz;
+function openPracticeQuiz(chapterName){
+ if(pyqBank&&state.screen==="chapters"&&!(history.state&&history.state[OP_HISTORY_KEY]))syncUrl("chapters",false);
  var from=state.screen;clearTransientAttempt();markVisited(state.subject,chapterName);baseGoToQuiz(chapterName);restoreAppAttempt(false);render();syncUrl("quiz",!opHistoryRestoring&&from!=="quiz");track("original_practice_chapter_open",{practice:CFG.label,subject:state.subject,chapter:chapterName})
+}
+goToQuiz=function(chapterName){
+ if(pyqBank)withPyqChapter(chapterName,function(){openPracticeQuiz(chapterName)});
+ else openPracticeQuiz(chapterName);
 };
 function applyDeepLink(){try{var p=new URLSearchParams(location.search),s=p.get("subject"),c=p.get("chapter"),sec=Number(p.get("section")||1),q=Number(p.get("q")||0);if(s&&MASTER[s]){state.subject=s;if(c&&MASTER[s][c]){markVisited(s,c);state.screen="quiz";state.chapterName=c;state.quizData=MASTER[s][c];if(!Number.isFinite(sec)||sec<1)sec=1;state.currentSection=Math.min(state.quizData.length-1,Math.max(0,Math.floor(sec)-1));state.score={correct:0,wrong:0,attempted:0};state.shuffleMap={};state.answerMap={};if(Number.isFinite(q)&&q>=1&&state.quizData[state.currentSection]&&q<=state.quizData[state.currentSection].questions.length)pendingDeepQuestion=Math.floor(q)-1}else{state.screen="chapters";state.chapterName=null;state.quizData=null}}}catch(e){}}
 // Page search includes chapters/sections that are rendered only when opened.
 window.EFP_HTML_SEARCH_PAGE={
+ ready:pyqBank?pyqReadyForSearch:undefined,
  viewKey:function(){return state.screen+"|"+state.subject+"|"+state.chapterName+"|"+state.currentSection+"|"+bookmarkOnly},
  currentKey:function(el){return state.subject+"|"+state.chapterName+"|"+state.currentSection+"|"+(el&&el.id||searchEntryQuestion&&"q-"+(searchEntryQuestion-1)||"")},
  results:function(query,matches){
   if(state.screen!=="quiz")return [];
-  var out=[];Object.keys(MASTER).forEach(function(subject){Object.keys(MASTER[subject]).forEach(function(chapter){MASTER[subject][chapter].forEach(function(section,si){section.questions.forEach(function(q,qi){
+  var out=[];Object.keys(MASTER).forEach(function(subject){Object.keys(MASTER[subject]).forEach(function(chapter){(MASTER[subject][chapter]||[]).forEach(function(section,si){section.questions.forEach(function(q,qi){
    if(!matches(query,[q.q,q.o,q.a,q.exp,q.exam]))return;
    out.push({key:subject+"|"+chapter+"|"+si+"|q-"+qi,id:"q-"+qi,subject:subject,chapter:chapter,section:si,qi:qi,label:chapterDisplayName(chapter)+" · Section "+(si+1)+" · Question "+(qi+1)});
   })})})});return out;
@@ -635,5 +687,12 @@ function migrateComputerProgress(){
 }
 migrateComputerProgress();
 if(bankMigration)bankMigration.bookmarks();
-applyDeepLink();restoreAppAttempt(true);syncUrl(state.screen||"home",false);render();
+function finishPracticeStartup(){
+ applyDeepLink();restoreAppAttempt(true);syncUrl(state.screen||"home",false);render();
+}
+var pyqEntry=pyqBank&&new URLSearchParams(location.search);
+if(pyqEntry&&pyqEntry.get("subject")===pyqBank.subject&&Object.hasOwn(MASTER[pyqBank.subject],pyqEntry.get("chapter"))){
+ render();
+ withPyqChapter(pyqEntry.get("chapter"),finishPracticeStartup);
+}else finishPracticeStartup();
 })();
