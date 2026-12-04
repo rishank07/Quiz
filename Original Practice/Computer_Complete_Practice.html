@@ -158,6 +158,7 @@
 
     <script>
         let MASTER;
+        let CHAPTER_HI;
         let practiceReady = false;
         let openChaptersWhenReady = false;
         const PRACTICE_QUESTIONS = Number(document.querySelector('meta[name="efp-question-count"]').content);
@@ -187,7 +188,7 @@
             return total;
         }
         function chapterDisplayName(fullName) {
-            return fullName.replace(/^\d+\.\s*/, '') + ' - ' + EFPComputerBank.chapterHindi[fullName];
+            return fullName.replace(/^\d+\.\s*/, '') + ' - ' + CHAPTER_HI.Computer[fullName];
         }
         function chapterNum(fullName) {
             const m = fullName.match(/^(\d+)\./);
@@ -428,6 +429,7 @@
         document.addEventListener('DOMContentLoaded', async function () {
             try {
                 MASTER = await EFPComputerBank.load();
+                CHAPTER_HI = { Computer: EFPComputerBank.chapterHindi };
                 const runtime = document.createElement('script');
                 runtime.src = './original-practice.js?v=20261113computercards1';
                 runtime.onload = function () {
