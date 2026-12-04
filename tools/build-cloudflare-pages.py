@@ -302,6 +302,26 @@ def pdf_reader_routes():
     return routes
 
 
+def publish_computer_pyq_scripts(output):
+    practice = output / "Original Practice"
+    # Installed service workers can pin the shared runtime path to an older
+    # app-shell revision even when a page requests a different query string.
+    for filename, basename, pages in (
+        ("original-practice.js", "computer-pyq-runtime", ("Computer_PYQs.html",)),
+        ("computer-pyq-bank.js", "computer-pyq-bank", ("Computer_PYQs.html", "Mixed_Practice.html")),
+    ):
+        script = (practice / filename).read_bytes()
+        script_url = f"/_cf-assets/{basename}-{digest(script)[:16]}.js"
+        pattern = r'(?<=src=")\./' + re.escape(filename) + r'(?:\?[^"]*)?(?=")'
+        for name in pages:
+            page = practice / name
+            updated, count = re.subn(pattern, script_url, page.read_text(encoding="utf-8"))
+            if count != 1:
+                raise ValueError(f"{name} must reference one {filename} script")
+            write(page, updated)
+        write(output / script_url.lstrip("/"), script)
+
+
 def build(output):
     source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
@@ -423,6 +443,7 @@ def build(output):
     rapid_runtime = (output / "rapid-practice-deeplink.js").read_bytes()
     rapid_script_url = "/_cf-assets/rapid-practice-" + digest(rapid_runtime)[:16] + ".js"
     write(output / rapid_script_url.lstrip("/"), rapid_runtime)
+    publish_computer_pyq_scripts(output)
     curated_catalog = json.loads((ROOT / "tools/data/ca-curated-options-20261104.json").read_text())
     delivered = set()
     for path in list(output.rglob("*.html")):

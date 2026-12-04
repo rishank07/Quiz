@@ -2,7 +2,7 @@
     'use strict';
 
     const subject = 'Computer PYQs';
-    const folder = new URL('./computer-pyqs-data/', document.currentScript.src);
+    const folder = new URL('./computer-pyqs-data/', document.baseURI);
     const chapters = {
         "1. Introduction of Computer": {"hi":"कंप्यूटर का परिचय","questions":270,"sections":11,"filename":"01-d61b9d47c5.json"},
         "2. Development of Computer": {"hi":"कंप्यूटर का विकास","questions":218,"sections":9,"filename":"02-080b3cd76a.json"},
@@ -19,11 +19,11 @@
     const requests = new Map();
 
     function loadChapter(name) {
-        if (!Object.hasOwn(chapters, name)) return Promise.reject(new Error('Unknown Computer PYQ chapter'));
+        if (!Object.prototype.hasOwnProperty.call(chapters, name)) return Promise.reject(new Error('Unknown Computer PYQ chapter'));
         if (requests.has(name)) return requests.get(name);
 
         const { filename, sections } = chapters[name];
-        const request = fetch(new URL(filename, folder), { cache: 'force-cache' })
+        const request = fetch(new URL(filename, folder))
             .then(response => {
                 if (!response.ok) throw new Error('Could not load ' + name + ' (' + response.status + ')');
                 return response.json();

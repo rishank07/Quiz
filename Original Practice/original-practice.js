@@ -29,7 +29,7 @@ function setPyqLoadStatus(message){
 }
 function withPyqChapter(chapter,open){
  var chapters=MASTER[pyqBank.subject];
- if(!Object.hasOwn(chapters,chapter))return;
+ if(!Object.prototype.hasOwnProperty.call(chapters,chapter))return;
  var navigation=++pyqNavigation;
  setPyqLoadStatus("");
  if(chapters[chapter]){open();return}
@@ -691,7 +691,7 @@ function finishPracticeStartup(){
  applyDeepLink();restoreAppAttempt(true);syncUrl(state.screen||"home",false);render();
 }
 var pyqEntry=pyqBank&&new URLSearchParams(location.search);
-if(pyqEntry&&pyqEntry.get("subject")===pyqBank.subject&&Object.hasOwn(MASTER[pyqBank.subject],pyqEntry.get("chapter"))){
+if(pyqEntry&&pyqEntry.get("subject")===pyqBank.subject&&Object.prototype.hasOwnProperty.call(MASTER[pyqBank.subject],pyqEntry.get("chapter"))){
  render();
  withPyqChapter(pyqEntry.get("chapter"),finishPracticeStartup);
 }else finishPracticeStartup();

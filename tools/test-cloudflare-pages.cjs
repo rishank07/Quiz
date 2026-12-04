@@ -19,6 +19,18 @@ for(const filename of ['Crux-Tricks/viewer.html','open-original-pdf.html','servi
   assert.ok(read(path.join(out,filename)).includes('"'+pdfRuntimeUrl+'"'),'Use the same current PDF runtime revision: '+filename);
 }
 console.log('PASS viewer, original download and installed shell bypass stale PDF runtime caches');
+const pyqRuntime = fs.readFileSync(path.join(root, 'Original Practice', 'original-practice.js'));
+const pyqRuntimeUrl = '/_cf-assets/computer-pyq-runtime-' + sha(pyqRuntime).slice(0,16) + '.js';
+const pyqPage = read(path.join(out, 'Original Practice', 'Computer_PYQs.html'));
+assert.ok(pyqPage.includes('src="' + pyqRuntimeUrl + '"'), 'Computer PYQs requests a content-versioned runtime');
+assert.ok(!pyqPage.includes('src="./original-practice.js'), 'Computer PYQs bypasses the older app-shell runtime path');
+assert.deepEqual(fs.readFileSync(path.join(out, pyqRuntimeUrl.slice(1))), pyqRuntime);
+const pyqBank = fs.readFileSync(path.join(root, 'Original Practice', 'computer-pyq-bank.js'));
+const pyqBankUrl = '/_cf-assets/computer-pyq-bank-' + sha(pyqBank).slice(0,16) + '.js';
+const mixedPage = read(path.join(out, 'Original Practice', 'Mixed_Practice.html'));
+assert.ok(pyqPage.includes('src="' + pyqBankUrl + '"') && mixedPage.includes('src="' + pyqBankUrl + '"'));
+assert.deepEqual(fs.readFileSync(path.join(out, pyqBankUrl.slice(1))), pyqBank);
+console.log('PASS Computer PYQs runtime bypasses the stale installed app shell');
 function flattenHash(groups) {
   const hash = crypto.createHash('sha256');
   for (const group of groups) {
