@@ -154,18 +154,16 @@
 
 <body>
 
-    <div id="app" class="min-h-screen pb-16">
-        <p class="text-center pt-10" role="status">Loading Computer practice… / कंप्यूटर अभ्यास लोड हो रहा है…</p>
-    </div>
-
-    <script src="./computer-bank.js?v=20261114computerrefresh1"></script>
+    <div id="app" class="min-h-screen pb-16"></div>
 
     <script>
         let MASTER;
+        let practiceReady = false;
+        let openChaptersWhenReady = false;
+        const PRACTICE_QUESTIONS = Number(document.querySelector('meta[name="efp-question-count"]').content);
         const PYQ_QUESTIONS = 3243;
         const PYQ_CHAPTERS = 8;
         const COUNT_FORMAT = new Intl.NumberFormat('en-IN');
-        const CHAPTER_HI = { Computer: EFPComputerBank.chapterHindi };
         const SUBJECT_META = {
             Computer: { icon: '💻', desc: 'कंप्यूटर · 14 Chapters' }
         };
@@ -189,7 +187,7 @@
             return total;
         }
         function chapterDisplayName(fullName) {
-            return fullName.replace(/^\d+\.\s*/, '') + ' - ' + CHAPTER_HI.Computer[fullName];
+            return fullName.replace(/^\d+\.\s*/, '') + ' - ' + EFPComputerBank.chapterHindi[fullName];
         }
         function chapterNum(fullName) {
             const m = fullName.match(/^(\d+)\./);
@@ -226,7 +224,7 @@
 
         function renderHome() {
             const computer = SUBJECT_META.Computer;
-            const questions = subjectQCount('Computer');
+            const questions = MASTER ? subjectQCount('Computer') : PRACTICE_QUESTIONS;
             return `
     <div class="max-w-5xl mx-auto px-4 pt-10 fade-in">
         <div class="text-center mb-10">
@@ -398,6 +396,10 @@
             render(); window.scrollTo({ top: 0 });
         }
         function goToChapters(subject) {
+            if (!practiceReady) {
+                openChaptersWhenReady = true;
+                return;
+            }
             state.screen = 'chapters'; state.subject = subject; state.chapterName = null; state.quizData = null;
             render(); window.scrollTo({ top: 0 });
         }
@@ -418,20 +420,34 @@
             else if (state.screen === 'quiz') app.innerHTML = renderQuiz();
         }
 
+        if (!new URLSearchParams(location.search).get('subject')) render();
     </script>
-    <script src="../search-logic.js?v=20260904v8"></script>
+    <script defer src="./computer-bank.js?v=20261114computerrefresh1"></script>
+    <script defer src="../search-logic.js?v=20260904v8"></script>
     <script>
-        EFPComputerBank.load().then(function (master) {
-            MASTER = master;
-            const runtime = document.createElement('script');
-            runtime.src = './original-practice.js?v=20261113computercards1';
-            runtime.onerror = showComputerLoadError;
-            document.body.appendChild(runtime);
-        }).catch(showComputerLoadError);
+        document.addEventListener('DOMContentLoaded', async function () {
+            try {
+                MASTER = await EFPComputerBank.load();
+                const runtime = document.createElement('script');
+                runtime.src = './original-practice.js?v=20261113computercards1';
+                runtime.onload = function () {
+                    practiceReady = true;
+                    if (openChaptersWhenReady && state.screen === 'home') goToChapters('Computer');
+                };
+                runtime.onerror = showComputerLoadError;
+                document.body.appendChild(runtime);
+            } catch (_) {
+                showComputerLoadError();
+            }
+        });
 
         function showComputerLoadError() {
-            document.querySelector('#app [role="status"]').textContent =
+            const message = document.createElement('p');
+            message.className = 'text-center pt-10';
+            message.setAttribute('role', 'status');
+            message.textContent =
                 'Computer practice could not load. Reload to try again. / दोबारा कोशिश करने के लिए पेज रीलोड करें।';
+            document.getElementById('app').prepend(message);
         }
     </script>
 </body>
