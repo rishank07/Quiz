@@ -1,5 +1,5 @@
 // Shared search recovery and cache refresh across browsers and device layouts.
-const CACHE_VERSION = "efp-pwa-20261204pyqchapters1";
+const CACHE_VERSION = "efp-pwa-20261204pyqchapters2";
 // The static Pages build enables direct extensionless network requests.
 const PAGES_ROUTES = false;
 const QUIZ_SCORE_REVISION = "20261113pyqrefresh1";
@@ -83,7 +83,7 @@ const APP_SHELL = [
   "/home-nav.js?v=20261027apprecovery1",
   "/app-session.js?v=20261123readingback1",
   "/back-parent-map.js?v=20261121obituaries1",
-  "/back-nav.js?v=20261115chapterreturn1",
+  "/back-nav.js?v=20261204pyqchapters2",
   "/search-context.js?v=20261007searchaudit1",
   "/search-context.css?v=20261004inlinecenter1",
   "/search-context-dock-v3.css?v=20261007searchaudit1",
@@ -105,7 +105,7 @@ const APP_SHELL = [
   "/Original%20Practice/all-chapters.html",
   "/Original%20Practice/original-practice.css",
   "/Original%20Practice/english-highlights.css?v=20261009dark1",
-  "/Original%20Practice/original-practice.js?v=20261114politylanguage1",
+  "/Original%20Practice/original-practice.js?v=20261204pyqchapters2",
   "/Original%20Practice/computer-bank.js?v=20261114computerrefresh1",
   "/Original%20Practice/english-practice.js?v=20261007continue1",
   "/Original%20Practice/original-practice-index.js?v=20261204pyqchapters1",
