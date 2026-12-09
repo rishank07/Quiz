@@ -1536,6 +1536,10 @@
     );
     if (!control || control.disabled || control.hasAttribute("download") || control.target === "_blank") return;
     if (control.matches("#efp-home-button,.home-btn,[data-nav='home']")) return;
+    if (control.id === BACK_BUTTON_ID && typeof window.EFP_PAGE_BACK === "function" && window.EFP_PAGE_BACK()) {
+      consumeBackEvent(event);
+      return;
+    }
     if (control.tagName === "A") {
       var href = control.getAttribute("href") || "";
       if (!href || href.charAt(0) === "#" || /^javascript:/i.test(href)) return;
@@ -1604,6 +1608,7 @@
      referrer. Search trips and the two SPA stacks retain their own guards. */
   function installGenericHomeSearchHistoryGuard() {
     if (window.EFP_MATHS_BACK_NAV) return;
+    if (typeof window.EFP_PAGE_BACK === "function") return;
     if (window.EFP_SEARCH_RETURN && window.EFP_SEARCH_RETURN.isActive()) return;
     if (isCruxViewer() || isCruxTricksRoot() || isOriginalPracticePage()) return;
     var parentUrl = logicalParentUrl();
@@ -1661,7 +1666,7 @@
       return;
     }
 
-    if (!isGenericHomeSearchGuardState(event.state, "base")) return;
+    if (!isGenericHomeSearchGuardState(event.state, "base") || typeof window.EFP_PAGE_BACK === "function") return;
 
     /* Older cached sessions may still contain one legacy generic guard on
        an Original Practice page. Consume it once through the SPA hierarchy,
