@@ -1536,7 +1536,7 @@
     );
     if (!control || control.disabled || control.hasAttribute("download") || control.target === "_blank") return;
     if (control.matches("#efp-home-button,.home-btn,[data-nav='home']")) return;
-    if (control.id === BACK_BUTTON_ID && typeof window.EFP_PAGE_BACK === "function" && window.EFP_PAGE_BACK()) {
+    if (typeof window.EFP_PAGE_BACK === "function" && control.id === BACK_BUTTON_ID && window.EFP_PAGE_BACK()) {
       consumeBackEvent(event);
       return;
     }
