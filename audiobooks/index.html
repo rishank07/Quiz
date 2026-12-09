@@ -1,0 +1,1953 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>AudioBooks · ExamFusion Prep</title>
+  <link rel="canonical" href="https://examfusionprep.com/audiobooks/">
+  <link rel="icon" href="/favicon.png">
+  <style>:root {
+  color-scheme: light;
+  --bg: #f7f7fb; --surface: #fff; --soft: #f4f4fa; --line: #dfdfeb;
+  --ink: #242339; --muted: #5d5d73; --quiet: #67677b; --accent: #5541ba;
+  --accent-soft: #eeebff; --selected: #e5e0fb; --green: #167057;
+  --shadow: 0 7px 26px -20px #2521456b;
+  --font: Inter, "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  font-family: var(--font); color: var(--ink); background: var(--bg);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151520; --surface: #20202f; --soft: #292939; --line: #3c3c51;
+  --ink: #f5f3ff; --muted: #c0bed2; --quiet: #acabc2; --accent: #baaeff;
+  --accent-soft: #34304e; --selected: #40365f; --green: #83d9bb;
+  --shadow: 0 8px 28px -18px #06060c99;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; font: 1rem/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+h1,h2,h3,p { margin: 0; }
+h1,h2,h3 { line-height: 1.2; }
+button,input,select,textarea { font: inherit; color: inherit; }
+button,select { cursor: pointer; }
+button { border: 0; background: none; }
+a { color: inherit; text-decoration: none; }
+button,a,input,select,textarea { -webkit-tap-highlight-color: transparent; }
+button:disabled { opacity: .42; cursor: default; }
+button:not(:disabled):active, a:active { filter: brightness(.94); }
+:focus-visible { outline: 3px solid #8c73ef; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.ic { width: 1.15rem; height: 1.15rem; display: inline-block; flex: 0 0 auto; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.sr,.skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; z-index: 15; background: var(--surface); padding: .65rem 1rem; top: .5rem; left: .5rem; }
+button,.btn,.text-link,.folder-link,.brand,.language-control,.segment,.spread,.actions,.catalog-tools,.list-heading,.feature-label,.reader-label,.pdf-foot,.audio-links,.back-link,.study-modes,.lesson-nav,.crumb-row,.lesson-actions { display: inline-flex; align-items: center; }
+.spread { width: 100%; justify-content: space-between; gap: .65rem; }
+.btn,.icon-button,.text-link,.text-button,.back-link { justify-content: center; gap: .45rem; border-radius: .65rem; font-size: .875rem; font-weight: 650; }
+.btn { min-height: 44px; padding: .55rem 1rem; }
+.secondary,.icon-button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.icon-button { display: inline-flex; align-items: center; width: 44px; height: 44px; flex: 0 0 auto; padding: 0; }
+.icon-button:hover:not(:disabled),.secondary:hover,.folder-link:hover,.text-button:hover,.text-link:hover,.back-link:hover { color: var(--accent); background: var(--accent-soft); }
+.text-link,.text-button,.back-link { min-height: 40px; padding: .25rem .45rem; color: var(--accent); }
+.text-link .ic,.text-button .ic,.folder-link .ic { width: 1rem; height: 1rem; }
+.sitebar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar-inner,.shell { width: min(100%, 1360px); margin: 0 auto; padding-inline: clamp(1rem,3.4vw,3rem); }
+.bar-inner { display: flex; align-items: center; min-height: 70px; gap: 1.35rem; }
+.brand { padding: 0; gap: .7rem; white-space: nowrap; font-size: 1.32rem; font-weight: 700; letter-spacing: -.045em; }
+.brand b { color: var(--accent); }
+.exam-list { border-left: 1px solid var(--line); padding-left: 1.25rem; font-size: .78rem; font-weight: 650; color: var(--muted); letter-spacing: .02em; }
+.exam-list b { margin-inline: .24rem; color: var(--quiet); }
+.progress-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; margin: -.5rem 0 1rem; }
+.progress-tools .text-link { font-size: .8rem; }
+.progress-tools [role="status"] { color: var(--muted); font-size: .8rem; }
+.bar-actions { margin-left: auto; display: flex; align-items: center; gap: .65rem; }
+.folder-link { gap: .5rem; padding: .45rem .7rem; min-height: 44px; border-radius: .6rem; color: var(--muted); font-size: .875rem; font-weight: 600; }
+.folder-link .ic:last-child { width: .8rem; height: .8rem; }
+.library-layout { display: grid; grid-template-columns: minmax(196px,235px) minmax(0,1fr); gap: clamp(1.7rem,4vw,3.8rem); padding-top: clamp(1.75rem,3.4vw,3rem); padding-bottom: 4rem; align-items: start; }
+.library-rail { position: sticky; top: 1.5rem; }
+.library-rail h2 { font-size: .8rem; color: var(--muted); margin: .35rem .7rem .85rem; font-weight: 700; }
+#subjects { display: grid; gap: .25rem; }
+.subject-button { width: 100%; gap: .7rem; border-radius: .75rem; padding: .6rem .7rem; text-align: left; font-size: .89rem; font-weight: 600; color: var(--muted); min-height: 48px; }
+.subject-button:hover,.subject-button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.subject-button[aria-pressed="true"] { box-shadow: inset 3px 0 var(--accent); }
+.subject-button .subject-count { margin-left: auto; font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--quiet); }
+.subject-bubble { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto; border-radius: .68rem; background: var(--accent-soft); color: var(--accent); }
+.subject-bubble.history { background: #fff0d8; color: #98601b; }
+.subject-bubble.science { background: #ddf4eb; color: #236d59; }
+.subject-bubble.current-affairs { background: #fbe5ea; color: #a64362; }
+:root[data-theme="dark"] .subject-bubble.history { background: #493b2a; color: #edc076; }
+:root[data-theme="dark"] .subject-bubble.science { background: #263e37; color: #91d8bd; }
+:root[data-theme="dark"] .subject-bubble.current-affairs { background: #493240; color: #efacc0; }
+.subject-button .subject-bubble { width: 30px; height: 30px; border-radius: .5rem; }
+.progress-card { border-top: 1px solid var(--line); padding: 1.4rem .7rem 0; margin-top: 1.4rem; font-size: .9rem; }
+.progress-card .ic { color: var(--accent); }
+.progress-card p,.mobile-progress { color: var(--muted); font-size: .82rem; margin: .55rem 0 .6rem; }
+progress { display: block; width: 100%; height: 6px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--line); color: var(--accent); }
+progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-progress-value { background: var(--accent); } progress::-moz-progress-bar { background: var(--accent); }
+.catalog,.study-heading,.lesson-heading-line>div:first-child { min-width: 0; }
+.catalog-heading,.lesson-heading-line,.mode-row,.outline-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.catalog-heading { margin-bottom: 1.35rem; }
+.catalog-heading h1 { font-size: clamp(1.9rem,3vw,2.65rem); font-weight: 720; letter-spacing: -.052em; }
+.catalog-heading p,.study-heading p { color: var(--muted); margin-top: .34rem; font-size: .91rem; }
+.language-control { gap: .55rem; flex-wrap: wrap; justify-content: end; }
+.control-caption { color: var(--muted); font-size: .8rem; font-weight: 650; }
+.segment { flex: 0 0 auto; background: var(--soft); border: 1px solid var(--line); padding: 3px; border-radius: .7rem; gap: 2px; }
+.segment button { justify-content: center; min-width: 61px; min-height: 37px; padding: .26rem .7rem; border-radius: .48rem; color: var(--muted); font-size: .875rem; font-weight: 650; }
+.segment button[aria-pressed="true"] { color: #fff; background: #5542ad; box-shadow: 0 2px 4px #21144524; }
+.segment button:not([aria-pressed="true"]):hover { color: var(--accent); background: var(--selected); }
+.feature { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; grid-template-columns: minmax(0,1fr) 29%; gap: .5rem; padding: clamp(1.4rem,2.5vw,2.25rem); border-radius: 1.2rem; color: #fff; background: radial-gradient(ellipse at 89% 95%,#6b55b3 0%,transparent 52%),linear-gradient(110deg,#302650 4%,#423366 60%,#4d3a83); }
+.feature-text { z-index: 1; }
+.feature-label { gap: .5rem; font-size: .8rem; font-weight: 650; color: #e1d9ff; margin-bottom: .8rem; }
+.feature-label .ic { width: 1rem; height: 1rem; }
+.feature h2 { max-width: 24ch; font-size: clamp(1.55rem,2.72vw,2.45rem); font-weight: 670; letter-spacing: -.036em; text-wrap: balance; }
+.feature-meta { font-size: .85rem; font-weight: 500; color: #e0d9ef; margin-top: .52rem; }
+.feature-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
+.hero-read { background: #fff; color: #382a64; }
+.hero-listen { color: #fff; border: 1px solid #b3a4d4; background: #ffffff0b; }
+.hero-read:hover { background: #eee8ff; } .hero-listen:hover { background: #ffffff22; }
+.cover-art { position: absolute; right: 4.4%; top: 50%; transform: translateY(-50%); width: 22%; height: 72%; max-width: 195px; max-height: 175px; pointer-events: none; }
+.jacket { position: absolute; width: 70%; height: 100%; border-radius: 3px 8px 8px 3px; box-shadow: 6px 12px 18px #170f343b; }
+.jacket.rear { left: 24%; top: 5%; transform: rotate(13deg); background: repeating-linear-gradient(0deg,#d9d4ee 0 2px,#e7e4f3 2px 4px); border-right: 5px solid #aaa1ca; }
+.jacket.front { left: 5%; top: -3%; transform: rotate(-10deg); border-left: 7px solid #aba0d1; background: repeating-radial-gradient(ellipse at 105% 102%,transparent 0 9px,#b2a3d77d 10px 11px,transparent 12px 14px),#e8e0f7; color: #372859; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 11% 8% 8%; }
+.jacket-mark { display: grid; place-items: center; width: 27px; height: 27px; background: #493770; color: #fff; border-radius: 50%; }
+.jacket-mark .ic { width: 16px; height: 16px; }
+.jacket-subject { font-family: Georgia,serif; font-weight: 700; font-size: clamp(.9rem,1.6vw,1.5rem); line-height: 1.04; letter-spacing: -.035em; }
+.jacket-part { font-size: .67rem; font-weight: 750; letter-spacing: .04em; }
+.catalog-tools { display: flex; width: 100%; gap: .6rem; margin: 1.5rem 0 1.2rem; }
+.search-field,.select-wrap,.rate,.jump-select { position: relative; display: flex; align-items: center; border: 1px solid var(--line); border-radius: .72rem; background: var(--surface); color: var(--muted); }
+.search-field { flex: 1; min-width: 0; gap: .55rem; padding-left: .85rem; }
+.search-field input { border: 0; background: transparent; padding: .64rem .7rem .64rem 0; min-height: 44px; min-width: 0; width: 100%; color: var(--ink); font-size: .94rem; }
+.search-field:focus-within,.select-wrap:focus-within,.jump-select:focus-within,.rate:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.search-field input:focus,.select-wrap select:focus,.rate select:focus,.jump-select select:focus { outline: none; }
+.search-field input::placeholder { color: var(--quiet); }
+.select-wrap select,.rate select { width: 100%; min-height: 44px; appearance: none; border: 0; background: transparent; padding: .4rem 2rem .4rem 2.3rem; border-radius: inherit; font: 600 .86rem/1.4 var(--font); color: var(--ink); }
+select option,select optgroup { background: var(--surface); color: var(--ink); }
+.select-wrap>.ic,.rate>.ic { position: absolute; pointer-events: none; width: 1rem; left: .75rem; }
+.select-wrap>.ic:last-child,.rate>.ic:last-child { left: auto; right: .6rem; width: .8rem; }
+.mobile-subject,.mobile-progress { display: none; }
+.list-heading { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 42px; margin-bottom: .35rem; }
+.list-heading h2,.outline-head h2,.audio-heading h2 { font-size: 1.08rem; letter-spacing: -.023em; }
+#resultCount,.outline-head>span { font-size: .78rem; font-weight: 650; color: var(--muted); background: var(--soft); border: 1px solid var(--line); border-radius: 1rem; padding: .05rem .48rem; }
+#subjectFolder { margin-left: auto; }
+.lessons-list,.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); }
+.folder-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin: 0 0 .9rem; padding: .45rem .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; }
+.folder-back { display: inline-flex; align-items: center; gap: .25rem; min-height: 36px; padding: .25rem .6rem; border-radius: .55rem; background: var(--soft); color: var(--ink); font-size: .82rem; font-weight: 650; margin-right: .2rem; }
+.folder-back:hover { background: var(--accent-soft); color: var(--accent); }
+.folder-back .ic { width: .95rem; height: .95rem; }
+.crumb-trail { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .22rem; min-width: 0; }
+.crumb-btn { display: inline-flex; align-items: center; min-height: 34px; padding: .2rem .48rem; border-radius: .48rem; font-size: .84rem; font-weight: 600; color: var(--muted); }
+.crumb-btn:hover { background: var(--accent-soft); color: var(--accent); }
+.crumb-btn[aria-current="page"] { color: var(--ink); font-weight: 700; cursor: default; }
+.crumb-btn[aria-current="page"]:hover { background: transparent; color: var(--ink); }
+.crumb-sep { color: var(--quiet); display: inline-flex; align-items: center; }
+.crumb-sep .ic { width: .85rem; height: .85rem; }
+.folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .8rem; }
+.folder-card { width: 100%; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .85rem; padding: 1rem 1.05rem; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--shadow); min-height: 82px; }
+.folder-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+.folder-card-body { min-width: 0; }
+.folder-kind { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: .15rem; }
+.folder-name { font-size: 1rem; font-weight: 700; color: var(--ink); line-height: 1.3; overflow-wrap: anywhere; }
+.folder-sub { font-size: .8rem; font-weight: 550; color: var(--muted); margin-top: .22rem; }
+.folder-arrow { color: var(--quiet); width: 1.15rem; height: 1.15rem; flex: 0 0 auto; }
+.folder-card:hover .folder-arrow { color: var(--accent); }
+.browse-toggle { display: inline-flex; align-items: center; background: var(--soft); border: 1px solid var(--line); padding: 2px; border-radius: .6rem; gap: 2px; }
+.browse-toggle button { min-height: 32px; padding: .2rem .6rem; border-radius: .45rem; font-size: .78rem; font-weight: 650; color: var(--muted); }
+.browse-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px #20163622; }
+.lesson-path { display: block; font-size: .75rem; font-weight: 550; color: var(--quiet); margin-top: .14rem; }
+.lesson-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .9rem; padding: .85rem 1rem; }
+.lesson-row+.lesson-row { border-top: 1px solid var(--line); }
+.lesson-row .meta { display: flex; align-items: center; flex-wrap: wrap; gap: .38rem; color: var(--muted); font-size: .78rem; font-weight: 600; margin-bottom: .22rem; }
+.meta .ic { width: .85rem; height: .85rem; color: var(--accent); }
+.lesson-row h3 { font-size: 1.01rem; letter-spacing: -.015em; font-weight: 650; overflow-wrap: anywhere; }
+.lesson-row h3 button { font: inherit; text-align: left; padding: 0; border-radius: .2rem; line-height: 1.45; }
+.lesson-row h3 button:hover { color: var(--accent); }
+.row-actions { display: flex; gap: .4rem; }
+.row-actions .btn { font-size: .8125rem; padding: .42rem .65rem; }
+.row-read { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.row-read:hover,.row-listen:hover { background: var(--accent-soft); color: var(--accent); }
+.row-listen { color: var(--accent); }
+.row-actions .ic { width: 1rem; }
+.more-button { align-items: center; justify-content: center; min-width: 36px; min-height: 44px; padding: .3rem; border-radius: .55rem; color: var(--muted); }
+.more-button:hover { background: var(--soft); color: var(--accent); }
+.menu-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .65rem; }
+.empty-state { text-align: center; padding: 2rem 1rem; border: 1px dashed var(--line); border-radius: 1rem; }
+.empty-state>.ic { color: var(--accent); } .empty-state h3 { font-size: 1.05rem; margin: .65rem 0 1rem; }
+.studio { padding-top: 1.1rem; padding-bottom: 2rem; }
+.crumb-row { min-width: 0; flex-wrap: wrap; gap: .46rem; color: var(--muted); font-size: .82rem; font-weight: 600; }
+.back-link { margin-left: -.4rem; gap: .2rem; }
+.back-link .ic { width: 1rem; }
+.crumb-slash,.dot { color: var(--quiet); }
+.lesson-heading-line { margin: .3rem 0 .7rem; }
+.lesson-heading-line h1 { font-size: clamp(1.45rem,2.6vw,2.2rem); font-weight: 700; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.lesson-actions { flex: 0 0 auto; gap: .38rem; }
+.lesson-actions [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+#saveLesson[aria-pressed="true"] .ic { fill: currentColor; }
+.mode-row { margin: 1rem 0; flex-wrap: wrap; }
+.study-modes { padding: 3px; border: 1px solid var(--line); border-radius: .8rem; background: var(--soft); }
+.study-modes button { border-radius: .58rem; font-size: .91rem; font-weight: 650; min-height: 42px; gap: .45rem; padding: .35rem .95rem; color: var(--muted); }
+.study-modes button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px #20163628; }
+.lesson-nav { gap: .3rem; }
+.lesson-nav .icon-button { width: 44px; }
+.jump-select { min-height: 44px; padding: .35rem .65rem; gap: .42rem; font-weight: 600; font-size: .86rem; }
+.jump-select select { position: absolute; inset: 0; width: 100%; opacity: 0; }
+.study-layout { display: grid; grid-template-columns: minmax(0,1fr); grid-template-areas: "document" "outline"; gap: 1rem; align-items: start; }
+.study-layout[data-view="listen"] { grid-template-columns: minmax(0,1fr) clamp(265px,25vw,325px); grid-template-rows: auto; grid-template-areas: "player outline"; }
+.pdf-panel { grid-area: document; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.pdf-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; padding: .65rem .85rem; border-bottom: 1px solid var(--line); }
+.reader-label { gap: .5rem; font-size: .94rem; font-weight: 650; margin-right: auto; }
+.little-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: .57rem; color: var(--accent); background: var(--accent-soft); }
+.pdf-canvas { position: relative; min-height: 420px; height: 74vh; height: clamp(420px,calc(100dvh - 260px - var(--dock-height,76px)),1100px); background: #e4e4ec; isolation: isolate; }
+:root[data-theme="dark"] .pdf-canvas { background: #282834; }
+#pdfFrames,#pdfFrames iframe { display: block; width: 100%; height: 100%; border: none; }
+#pdfFrames iframe { position: absolute; inset: 0; }
+.frame-status { position: absolute; bottom: .65rem; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 1.2rem); padding: .48rem .8rem; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); color: var(--ink); border-radius: .6rem; font-size: .82rem; text-align: center; pointer-events: none; }
+.frame-status a,.frame-status button { pointer-events: auto; color: var(--accent); font: inherit; font-weight: 650; text-decoration: underline; padding: .2rem; }
+.pdf-foot { display: flex; padding: .12rem .72rem; gap: .5rem; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
+.pdf-foot>span:first-child { margin-right: auto; }
+.pdf-foot .text-link,.audio-links .text-link,.audio-links .text-button,.outline>.text-link { font-size: .82rem; }
+.audio-panel { grid-area: player; min-width: 0; overflow: hidden; }
+.audio-content { padding: .95rem; }
+.audio-heading { display: flex; align-items: center; gap: .55rem; }
+.audio-heading p { color: var(--muted); font-size: .79rem; }
+.audio-out { margin-left: auto; border: 0; width: 40px; height: 40px; color: var(--muted); }
+.audio-links { display: flex; flex-wrap: wrap; gap: .08rem .28rem; border-top: 1px solid var(--line); margin-top: .52rem; }
+.audio-links .text-link,.audio-links .text-button { padding-inline: .23rem; }
+.drive-audio { position: relative; margin-top: .5rem; background: #202124; border-radius: .75rem; overflow: hidden; border: 1px solid var(--line); }
+.drive-audio iframe { display: block; width: 100%; height: 158px; border: none; }
+.study-layout[data-view="read"] .audio-panel { position: fixed; inset: auto 0 0; z-index: 8; border-radius: 0; border-inline: 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 20px #1814301f; background: var(--surface); overflow: visible; }
+.study-layout[data-view="read"] .audio-content { max-width: 1360px; margin: 0 auto; padding: .38rem clamp(.85rem,3vw,2.5rem); min-height: 56px; display: flex; flex-wrap: nowrap; align-items: center; gap: .5rem .9rem; }
+.study-layout[data-view="read"] .audio-heading { flex: 0 0 auto; min-width: 0; gap: .45rem; }
+.study-layout[data-view="read"] .audio-heading h2 { font-size: .86rem; white-space: nowrap; }
+.study-layout[data-view="read"] .audio-heading p { font-size: .72rem; white-space: nowrap; }
+.study-layout[data-view="read"] .audio-out { display: none; }
+.study-layout[data-view="read"] .audio-links { border-top: 0; margin-top: 0; margin-left: auto; gap: .15rem .35rem; flex: 0 0 auto; }
+.study-layout[data-view="read"] .audio-links .text-link,.study-layout[data-view="read"] .audio-links .text-button { min-height: 34px; font-size: .79rem; }
+.study-layout[data-view="read"] .drive-audio { position: fixed; right: max(.85rem, env(safe-area-inset-right)); bottom: calc(var(--dock-height, 58px) + .6rem); width: min(460px, calc(100vw - 1.7rem)); height: 158px; margin: 0; z-index: 9; box-shadow: 0 12px 34px #120e2948; border-radius: .85rem; }
+.study-layout[data-view="read"] .outline .part-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); max-height: none; }
+body[data-reading="true"] .studio { padding-bottom: calc(var(--dock-height, 58px) + 1rem + env(safe-area-inset-bottom)); }
+.listening-title { display: none; }
+[data-view="listen"] .audio-content { padding: clamp(1rem,2.2vw,1.65rem); }
+[data-view="listen"] .listening-title { display: block; margin-top: 1.1rem; font-size: clamp(1.25rem,2.4vw,1.8rem); font-weight: 670; letter-spacing: -.035em; line-height: 1.2; }
+.outline { grid-area: outline; min-width: 0; padding: .9rem; }
+.outline-head { padding: .15rem .12rem .65rem; }
+.part-list { display: grid; gap: .25rem; max-height: clamp(240px,42vh,520px); overflow-y: auto; }
+.part-button { display: flex; width: 100%; text-align: left; align-items: center; gap: .6rem; padding: .55rem; min-height: 46px; font-size: .88rem; font-weight: 550; border-radius: .55rem; line-height: 1.35; }
+.part-button:hover,.part-button[aria-current="true"] { background: var(--accent-soft); color: var(--accent); }
+.part-number { font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+.part-button .ic { width: .9rem; margin-left: auto; color: var(--green); }
+.outline>.text-link { margin-top: .4rem; }
+dialog { width: min(490px,calc(100% - 2rem)); border: 1px solid var(--line); border-radius: 1rem; padding: 1.2rem; box-shadow: 0 20px 80px #16122540; color: var(--ink); background: var(--surface); }
+dialog::backdrop { background: #14112180; }
+dialog h2 { font-size: 1.25rem; }
+dialog p { color: var(--muted); font-size: .9rem; margin: .55rem 0; }
+dialog textarea { display: block; width: 100%; max-height: 58vh; resize: vertical; border: 1px solid var(--line); border-radius: .7rem; padding: .8rem; background: var(--soft); color: var(--ink); }
+dialog .note-status { font-size: .8rem; margin-bottom: 0; }
+body.focus-reader { overflow: hidden; }
+.focus-reader .pdf-panel { position: fixed; inset: 0 0 var(--dock-height,76px) 0; z-index: 6; border: 0; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+.focus-reader .pdf-canvas { flex: 1 1 0; min-height: 0; height: auto; }
+@media (max-width: 1050px) {
+  .library-layout { grid-template-columns: 205px minmax(0,1fr); gap: 1.5rem; }
+  .row-actions .btn { padding-inline: .5rem; }
+  .library-layout .catalog-heading { align-items: flex-start; }
+  .language-control { flex-direction: column; align-items: end; gap: .15rem; }
+  .study-layout[data-view="listen"] { grid-template-columns: minmax(0,1fr) 270px; }
+}
+@media (max-width: 800px) {
+  .bar-inner,.shell { padding-inline: max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)); }
+  .library-layout { display: block; padding-top: 1.45rem; }
+  .library-rail { display: none; }
+  .mobile-subject,.mobile-progress { display: flex; }
+  .mobile-progress { justify-content: center; margin-top: 1rem; }
+  .exam-list { display: none; }
+  .bar-inner { min-height: 58px; gap: .6rem; }
+  .study-layout,.study-layout[data-view="listen"] { grid-template-columns: minmax(0,1fr); grid-template-areas: "player" "outline"; }
+  .study-layout[data-view="read"] { grid-template-areas: "document" "outline"; }
+  [data-view="read"] .audio-heading p { display: none; }
+  [data-view="read"] .audio-content { flex-wrap: wrap; gap: .3rem .55rem; padding: .38rem max(.75rem,env(safe-area-inset-left)); }
+  [data-view="read"] .audio-links { width: auto; }
+  .pdf-canvas { height: 66vh; height: clamp(300px,calc(100dvh - 250px - var(--dock-height,76px)),900px); }
+  .part-list { max-height: 220px; }
+  .studio { padding-top: .4rem; }
+  .study-heading p { font-size: .84rem; }
+}
+@media (max-width: 555px) {
+  .bar-inner,.shell { padding-inline: max(.8rem,env(safe-area-inset-left),env(safe-area-inset-right)); }
+  .brand { font-size: 1.13rem; gap: .5rem; }
+  .folder-link { padding-inline: .3rem; } .folder-link .ic:last-child { display: none; }
+  .bar-actions { gap: .4rem; }
+  .catalog-heading { gap: .4rem; margin-bottom: 1rem; }
+  .catalog-heading h1 { font-size: clamp(1.6rem,6.4vw,2rem); }
+  .catalog-heading p { font-size: .81rem; }
+  .control-caption { font-size: .75rem; }
+  .segment button { min-height: 38px; min-width: 53px; padding-inline: .45rem; }
+  .feature { grid-template-columns: minmax(0,1fr); padding: 1.15rem; }
+  .cover-art { display: none; }
+  .feature h2 { font-size: 1.5rem; }
+  .feature-actions { margin-top: .95rem; }
+  .catalog-tools { flex-wrap: wrap; margin: 1rem 0 .5rem; gap: .45rem; }
+  .search-field { flex: 0 0 100%; }
+  .select-wrap { flex: 1; min-width: 0; }
+  .select-wrap select { text-overflow: ellipsis; }
+  .lesson-row { grid-template-columns: auto minmax(0,1fr); gap: .38rem .65rem; padding: .75rem; }
+  .lesson-row>.subject-bubble { align-self: start; }
+  .row-actions { grid-column: 2; }
+  .row-actions .btn { min-height: 44px; padding-inline: .65rem; }
+  .list-heading { margin: 0 0 .25rem; }
+  .lesson-heading-line { display: block; margin: .1rem 0 .4rem; }
+  .lesson-heading-line h1 { font-size: 1.38rem; }
+  .lesson-actions { margin-top: .4rem; }
+  .lesson-actions .icon-button,.lesson-actions .btn { min-height: 40px; height: 40px; }
+  .mode-row { gap: .35rem; margin: .5rem 0 .7rem; }
+  .study-modes button { padding-inline: .55rem; }
+  .study-modes .ic { width: 1rem; }
+  .lesson-nav { gap: .12rem; }
+  .lesson-nav .icon-button { width: 34px; }
+  .jump-select { padding: .4rem; }
+  .jump-select>span { display: none; }
+  .pdf-toolbar { padding: .4rem .5rem; gap: .35rem; }
+  .reader-label { gap: .3rem; font-size: .86rem; }
+  .reader-label .little-icon { display: none; }
+  .pdf-foot { gap: .2rem; padding-inline: .45rem; }
+  .pdf-foot .text-link { padding-inline: .22rem; font-size: .78rem; }
+  .pdf-foot .ic { width: .88rem; }
+  .outline { padding: .75rem; }
+}
+@media (max-width: 365px) {
+  .folder-link span { display: none; } .folder-link { width: 44px; justify-content: center; }
+  .lesson-nav .icon-button { width: 30px; } .study-modes button { gap: .25rem; padding-inline: .4rem; }
+  .pdf-toolbar .expand { width: 38px; }
+}
+@media (max-height: 510px) and (max-width: 950px) {
+  .studio { padding-top: .25rem; }
+  .pdf-canvas { min-height: 215px; }
+  .focus-reader .pdf-canvas { min-height: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,a { transition: background-color .12s,color .12s,box-shadow .12s; }
+}
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4.5" height="8" rx="2"/><rect x="16.5" y="12" width="4.5" height="8" rx="2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4.7c3.7-.8 6-.3 9 1.8 3-2.1 5.3-2.6 9-1.8v13.8c-3.6-.8-6-.2-9 1.7-3-1.9-5.4-2.5-9-1.7zM12 6.5v13.3"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h4l2.2 2H19a2 2 0 0 1 2 2v1M3 9h18l-2 10H4L2.5 10z"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-9 9m-1-8H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 5v15h16M8 16v-4m5 4V8m5 8V5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M15 20H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M8 8h5m-5 4h2m2 7 1-4 6-6 3 3-6 6z"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4-6 4z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="m8.2 12.2 2.5 2.6 5.4-5.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+<symbol id="i-collapse" viewBox="0 0 24 24"><path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16m-5 0h10M4 7h16M6 7l-3 7h6L6 7Zm12 0-3 7h6l-3-7ZM3 14c.2 3 5.8 3 6 0m6 0c.2 3 5.8 3 6 0"/></symbol>
+<symbol id="i-landmark" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v1H3zM3 20h18M5 17h14M6 10v7m4-7v7m4-7v7m4-7v7"/></symbol>
+<symbol id="i-dna" viewBox="0 0 24 24"><path d="M5 2c0 5 2 7 7 10s7 5 7 10M19 2c0 5-3 7-7 10s-7 5-7 10M6 5h12M8.5 8h7m-7 8h7M6 19h12"/></symbol>
+<symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 4h14v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM18 8h3v10a2 2 0 0 1-2 2"/><path d="M7 8h7m-7 4h4m-4 4h7"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.7 13.2A8.8 8.8 0 0 1 10.8 3.3a8.9 8.9 0 1 0 9.9 9.9z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
+</defs></svg>
+  <a class="skip" href="#mainContent">Skip to content</a>
+  <header class="sitebar" id="sitebar">
+    <div class="bar-inner">
+      <button type="button" class="brand" id="home" aria-label="AudioBooks Hub, study library">
+        <span>AudioBooks <b>Hub</b></span>
+      </button>
+      <span class="exam-list">SSC <b>·</b> Railway <b>·</b> UPSC <b>·</b> BPSC</span>
+      <div class="bar-actions">
+        <a class="folder-link" href="https://drive.google.com/drive/folders/1FadAAmqhYLAhNrBTSG27zs2Eqv5lZjoj?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Open study folder in Google Drive"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg><span>Drive folder</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
+        <button type="button" class="icon-button" id="themeButton" aria-label="Switch theme"></button>
+      </div>
+    </div>
+  </header>
+  <main id="mainContent" tabindex="-1">
+    <div class="library-layout shell" id="library">
+      <aside class="library-rail" aria-label="Library navigation">
+        <h2>Subjects</h2>
+        <nav id="subjects" aria-label="Filter by subject"></nav>
+        <div class="progress-card">
+          <div class="spread"><strong>Study progress</strong><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chart"></use></svg></div>
+          <p><b id="progressNumber">0</b> of <span id="progressTotal"></span> lessons complete</p>
+          <progress id="overallProgress" aria-label="Completed lessons" value="0" max="22"></progress>
+        </div>
+      </aside>
+      <section class="catalog" aria-labelledby="libraryTitle">
+        <div class="progress-tools" aria-label="AudioBooks progress tools">
+          <a class="text-link" href="/">ExamFusion Prep Home</a>
+          <button type="button" class="text-link" id="importAudioProgress">Import progress</button>
+          <input type="file" id="audioProgressFile" accept=".json,application/json" hidden>
+          <a class="text-link" href="https://audiiobooks.vercel.app/" target="_blank" rel="noopener noreferrer">Export from previous site</a>
+          <span id="audioProgressStatus" role="status"></span>
+        </div>
+        <div class="catalog-heading">
+          <div><h1 id="libraryTitle">Study library</h1><p id="libraryMeta"></p></div>
+          <div class="language-control">
+            <span class="control-caption">PDF language</span>
+            <div class="segment" role="group" aria-label="Preferred PDF language">
+              <button type="button" data-lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button>
+            </div>
+          </div>
+        </div>
+        <section class="feature" aria-labelledby="featureTitle">
+          <div class="feature-text">
+            <p class="feature-label"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span id="featureLabel">Start studying</span></p>
+            <h2 id="featureTitle"></h2>
+            <p id="featureMeta" class="feature-meta"></p>
+            <div class="feature-actions">
+              <button type="button" class="btn hero-read" id="featureRead"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg>Read PDF</button>
+              <button type="button" class="btn hero-listen" id="featureListen"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-headphones"></use></svg>Listen</button>
+            </div>
+          </div>
+          <div class="cover-art" aria-hidden="true">
+            <div class="jacket rear"></div>
+            <div class="jacket front"><span class="jacket-mark"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-headphones"></use></svg></span><span class="jacket-subject" id="jacketSubject"></span><span class="jacket-part" id="jacketPart"></span></div>
+          </div>
+        </section>
+        <div class="catalog-tools">
+          <label class="search-field"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><span class="sr">Search lessons or topics</span><input id="searchInput" type="search" placeholder="Search lessons or topics" autocomplete="off"></label>
+          <label class="select-wrap mobile-subject"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-layers"></use></svg><span class="sr">Subject</span><select id="subjectSelect"></select><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg></label>
+          <label class="select-wrap"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-filter"></use></svg><span class="sr">Filter by lesson status</span><select id="statusSelect"><option value="all">All statuses</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="bookmarked">Bookmarked</option></select><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-down"></use></svg></label>
+        </div>
+        <div class="list-heading">
+          <h2 id="listTitle">All subjects</h2>
+          <span id="resultCount" role="status"></span>
+          <div class="browse-toggle" id="browseToggle" role="group" aria-label="Browse view">
+            <button type="button" data-browse="folders" aria-pressed="true">Folders</button>
+            <button type="button" data-browse="all" aria-pressed="false">All lessons</button>
+          </div>
+          <button type="button" class="text-button" id="clearFilters" hidden>Clear filters</button>
+          <a id="subjectFolder" class="text-link" target="_blank" rel="noopener noreferrer" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg>Open folder in Drive</a>
+        </div>
+        <nav id="folderNav" class="folder-nav" aria-label="Folder path" hidden>
+          <button type="button" id="folderBack" class="folder-back"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-left"></use></svg>Back</button>
+          <div id="crumbTrail" class="crumb-trail"></div>
+        </nav>
+        <div id="folderGrid" class="folder-grid" hidden></div>
+        <div id="lessons" class="lessons-list"></div>
+        <div class="empty-state" id="emptyState" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><h3>No matching lessons</h3><button type="button" class="btn secondary" id="showAll">Show all lessons</button></div>
+        <p class="mobile-progress" id="mobileProgress"></p>
+      </section>
+    </div>
+
+    <section id="studio" class="studio shell" aria-labelledby="lessonTitle" hidden>
+      <div id="studyHeading" class="study-heading">
+        <div class="crumb-row">
+          <button type="button" class="back-link" id="backToLibrary"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-left"></use></svg>Library</button>
+          <span class="crumb-slash" aria-hidden="true">/</span><span id="lessonSubject"></span><span class="dot" aria-hidden="true">·</span><span id="lessonPart"></span>
+        </div>
+        <div class="lesson-heading-line">
+          <div><h1 id="lessonTitle" tabindex="-1"></h1><p id="chapterName"></p></div>
+          <div class="lesson-actions">
+            <button type="button" class="icon-button" id="notesButton" title="Revision notes" aria-label="Revision notes"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-note"></use></svg></button>
+            <button type="button" class="icon-button" id="saveLesson" title="Bookmark lesson" aria-label="Bookmark lesson"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bookmark"></use></svg></button>
+            <button type="button" class="btn secondary" id="doneLesson"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check-circle"></use></svg><span>Mark done</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="mode-row" id="modeRow">
+        <div class="study-modes" role="group" aria-label="Study mode">
+          <button type="button" data-mode="read"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg>Read PDF</button>
+          <button type="button" data-mode="listen"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-headphones"></use></svg>Audiobook</button>
+        </div>
+        <div class="lesson-nav">
+          <button type="button" class="icon-button" id="prev" aria-label="Previous lesson" title="Previous lesson"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-left"></use></svg></button>
+          <label class="jump-select"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-list"></use></svg><span>Lessons</span><select id="jump" aria-label="Jump to a lesson"></select></label>
+          <button type="button" class="icon-button" id="next" aria-label="Next lesson" title="Next lesson"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg></button>
+        </div>
+      </div>
+      <div class="study-layout" id="studyLayout" data-view="read">
+        <section class="panel pdf-panel" id="pdfPanel" aria-label="PDF reader">
+          <div class="pdf-toolbar">
+            <div class="reader-label"><span class="little-icon"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-file"></use></svg></span><span>Reading sheet</span></div>
+            <div class="segment" role="group" aria-label="PDF language">
+              <button type="button" data-lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button>
+            </div>
+            <button type="button" class="icon-button expand" id="expandReader" aria-label="Expand reader" title="Expand reader" aria-pressed="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-expand"></use></svg></button>
+          </div>
+          <div class="pdf-canvas" id="pdfCanvas">
+            <div id="pdfFrames"></div>
+            <div class="frame-status" id="pdfStatus" role="status" hidden></div>
+          </div>
+          <div class="pdf-foot">
+            <span id="pdfMeta"></span>
+            <a id="openPdf" class="text-link" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg>Open in Drive</a>
+            <a id="downloadPdf" class="text-link" target="_blank" rel="noopener noreferrer" aria-label="Download selected PDF"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg><span>Download</span></a>
+          </div>
+        </section>
+
+        <section class="panel audio-panel" id="audioPanel" aria-labelledby="audioTitle">
+          <div class="audio-content">
+            <div class="audio-heading"><div><h2 id="audioTitle">Audiobook</h2><p id="audioMeta"></p></div><a id="openAudioSmall" class="icon-button audio-out" aria-label="Open audiobook in Drive" title="Open audiobook in Drive" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a></div>
+            <div class="listening-title" id="listeningTitle"></div>
+            <div id="driveAudioBox" class="drive-audio" hidden></div>
+            <div class="audio-links">
+              <button type="button" id="toggleDriveDrawer" class="text-button" aria-controls="driveAudioBox" aria-expanded="false">Show player</button>
+              <a id="openAudio" class="text-link" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg>Open in Drive</a>
+              <a id="downloadAudio" class="text-link" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg>M4A</a>
+            </div>
+          </div>
+        </section>
+        <aside class="panel outline" id="outline" aria-label="Chapter parts">
+          <div class="outline-head"><h2>Chapter parts</h2><span id="partsCount"></span></div>
+          <div id="parts" class="part-list"></div>
+          <a id="chapterFolder" class="text-link" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg>Chapter folder</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <dialog id="lessonMenu" aria-labelledby="menuTitle">
+    <div class="spread"><h2 id="menuTitle">Lesson options</h2><button type="button" class="icon-button" id="closeMenu" aria-label="Close lesson options"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button></div>
+    <p id="menuLesson"></p>
+    <div class="menu-actions"><button type="button" id="menuBookmark" class="btn secondary"></button><button type="button" id="menuDone" class="btn secondary"></button></div>
+    <div class="menu-actions"><a id="menuEnglish" class="text-link" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg>English PDF in Drive</a><a id="menuHindi" class="text-link" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg><span lang="hi">हिन्दी PDF</span> in Drive</a></div>
+  </dialog>
+  <dialog id="notesDialog" aria-labelledby="notesTitle">
+    <div class="spread"><h2 id="notesTitle">Revision notes</h2><button type="button" class="icon-button" id="closeNotes" aria-label="Close notes"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg></button></div>
+    <p id="notesLesson"></p>
+    <label class="sr" for="notes">Notes for this lesson</label>
+    <textarea id="notes" rows="7" placeholder="Add an exam fact, date or mnemonic…"></textarea>
+    <p id="notesStatus" class="note-status" role="status">Notes save on this device.</p>
+  </dialog>
+  <div class="sr" id="announce" aria-live="polite"></div>
+  <script>
+    const SUBJECTS = [
+      {
+        id: 'polity',
+        name: 'Indian Polity',
+        shortName: 'Polity',
+        folderId: '1e4xapSG1QMgSw5Q3yE0aEBsPPNVOZL9o',
+        icon: 'scale',
+
+
+
+
+
+      },
+      {
+        id: 'history',
+        name: 'Modern History',
+        shortName: 'History',
+        folderId: '1XGMuzWYASN9_UndrH6rdoNBF1GggyJGJ',
+        icon: 'landmark',
+
+
+
+
+
+      },
+      {
+        id: 'science',
+        name: 'Science (Biology)',
+        shortName: 'Science',
+        folderId: '1dQtPffPkYisIJASSi3e09CIOGTYl6c_Y',
+        icon: 'dna',
+
+
+
+
+
+      },
+      {
+        id: 'current-affairs',
+        name: 'Current Affairs 2026',
+        shortName: 'Current Affairs',
+        folderId: '1CezFMvoY2XGVFQQc6xCCxex1ICQFeVwU',
+        icon: 'newspaper',
+
+
+
+
+
+      },
+    ];
+
+    const LESSONS = [
+      // POLITY (4)
+      {
+        id: 'pol-01',
+        subjectId: 'polity',
+        part: 'Part 01',
+        title: 'Overview & Company Rule (1773–1858)',
+        keywords: 'regulating act 1773 pitts india 1784 charter act 1813 1833 1853 warren hastings bentinck macaulay',
+        audioId: '1u5t_ch34BcI3rii9KKWnD1zjcEoc3SBK',
+        audioSize: '15.2 MB',
+        enPdfId: '1kbchNueAMgUY-I3PdCkG-7KRmd_BWIWy',
+        enPdfSize: '87 KB',
+        hiPdfId: '1FREXE31t53LPPvNu0cuaeqJhuF_NlfWH',
+        hiPdfSize: '162 KB',
+      },
+      {
+        id: 'pol-02',
+        subjectId: 'polity',
+        part: 'Part 02',
+        title: 'Crown Rule Acts (1858–1947)',
+        keywords: 'govt of india act 1858 canning viceroy 1861 portfolio 1892 morley minto 1909 montagu chelmsford 1919 dyarchy 1935 rbi 1947 independence',
+        audioId: '1BmzraWcqCzpJYYoOaAnv4rXyD7e3rLcR',
+        audioSize: '11.3 MB',
+        enPdfId: '1U48GsCZNi1ij1CB4KYhqgSrM7TDIiYI1',
+        enPdfSize: '71 KB',
+        hiPdfId: '1uTvXskyMr1PMyA_VnFxxw_w1etsTSCfk',
+        hiPdfSize: '122 KB',
+      },
+      {
+        id: 'pol-03',
+        subjectId: 'polity',
+        part: 'Part 03',
+        title: 'Firsts, Reforms & Exam Traps',
+        keywords: 'elijah impey satyendra prasad sinha dual government dyarchy separate electorate exam traps rbi',
+        audioId: '1D7hHQbtHtsIVRnTZzF0ZaCQcIIRiLQJN',
+        audioSize: '15.9 MB',
+        enPdfId: '1wOIQYCKqqJCBbvoiYHyBk2zaYW6wqr-z',
+        enPdfSize: '68 KB',
+        hiPdfId: '1CfZ_mJ1eDJzpm9zk2biL-n24qUjb6gNs',
+        hiPdfSize: '170 KB',
+      },
+      {
+        id: 'pol-04',
+        subjectId: 'polity',
+        part: 'Part 04',
+        title: 'Quick Recall & Rapid Revision',
+        keywords: '21 q&a rapid revision important numbers company crown rule acts quick recall',
+        audioId: '1BEUYMNfaDvui0U408o9GhUWw3LhfFR23',
+        audioSize: '16.3 MB',
+        enPdfId: '1vjEou0HysyCPTAha7aY025eVgNq9NDrf',
+        enPdfSize: '55 KB',
+        hiPdfId: '1doUyKK82W38O50rdyPAPuFKOO6NGuDJN',
+        hiPdfSize: '132 KB',
+      },
+
+      // MAKING OF CONSTITUTION (3)
+      {
+        id: 'pol-ch2-01',
+        subjectId: 'polity',
+        part: 'Part 01',
+        title: 'Background & Constituent Assembly',
+        audioId: '1FQeoGdwU8S04BGaufsl1JQdYpANPc94E',
+        audioSize: '8.6 MB',
+        enPdfId: '1ZDWlDwKsrqwyhqf-bOQPK-6iNz39e7Us',
+        enPdfSize: '27 KB',
+        hiPdfId: '1bIXy7YSY_K0xr7hwmxFuesIcILhEN3Hk',
+        hiPdfSize: '40 KB',
+      },
+      {
+        id: 'pol-ch2-02',
+        subjectId: 'polity',
+        part: 'Part 02',
+        title: 'Committees, Key Dates & Interim Cabinet',
+        audioId: '1eubsWnCF7vrrb_dmsJKG-WFtyxnIXzpD',
+        audioSize: '8 MB',
+        enPdfId: '1mYbP1K8KSqEosiUkMsR4f9uXS4GcYIMP',
+        enPdfSize: '26 KB',
+        hiPdfId: '1gGFtv3IOhVtu6ne0AX5lwMjfVF42ZDLQ',
+        hiPdfSize: '40 KB',
+      },
+      {
+        id: 'pol-ch2-03',
+        subjectId: 'polity',
+        part: 'Part 03',
+        title: 'Exam Traps & Quick Recall',
+        audioId: '1D96hylP20FYVYGbslq2Ec2ddmQX0Fh-X',
+        audioSize: '15.5 MB',
+        enPdfId: '1tlyx6QXGz2DNoGeiotvSAiL_WWmv1DzP',
+        enPdfSize: '25 KB',
+        hiPdfId: '1fio9nw6epYSsEjxRyisRhpLnG7-hokRM',
+        hiPdfSize: '35 KB',
+      },
+
+      // HISTORY (3)
+      {
+        id: 'his-01',
+        subjectId: 'history',
+        part: 'Part 01',
+        title: 'Overview, Chronology & Portuguese (1498–1739)',
+        keywords: 'vasco da gama calicut zamorin cabral almeida blue water policy cartaz albuquerque goa 1510 nuno da cunha',
+        audioId: '1kbL_djxqqO6Awq4GFKPF4E1O3nHwsNyi',
+        audioSize: '8.6 MB',
+        enPdfId: '144CQQ5oFqNhPc0RbzuG2Pat1Y3DRhWv8',
+        enPdfSize: '87 KB',
+        hiPdfId: '1EXNekwtiJKC6kK7v7yoLVzqKFoDl_tUd',
+        hiPdfSize: '141 KB',
+      },
+      {
+        id: 'his-02',
+        subjectId: 'history',
+        part: 'Part 02',
+        title: 'English EIC & Dutch VOC',
+        keywords: 'east india company 1600 elizabeth hawkins jahangir masulipatnam surat 1613 thomas roe dutch voc 1602 pulicat pagoda bedara 1759 houtman',
+        audioId: '1uMc4iNQswWVKXzr-ZYGsoXWnIp_4oev5',
+        audioSize: '13.4 MB',
+        enPdfId: '1nq_PqXfsmT0dTkDZ_9INcaNp5hRDAL9C',
+        enPdfSize: '63 KB',
+        hiPdfId: '1WRPKMSL63SZTcR0HgEOXauNMnZv5sM5I',
+        hiPdfSize: '123 KB',
+      },
+      {
+        id: 'his-03',
+        subjectId: 'history',
+        part: 'Part 03',
+        title: 'Danish, French, Swedish & Exam Traps',
+        keywords: 'danish tranquebar serampore french 1664 francis caron pondicherry carnatic wars swedish 1731 exam traps',
+        audioId: '1h9WfZdt_LBO8gIso3Id_SdaMZcSWWcc-',
+        audioSize: '8.3 MB',
+        enPdfId: '1ID8m88BZJMwtrlDFvamAOzSXY1A4hyVE',
+        enPdfSize: '83 KB',
+        hiPdfId: '1e-hVOiS6zCc4RC37xjP7WsQ18D5lCTwC',
+        hiPdfSize: '132 KB',
+      },
+
+      // BRITISH EXPANSION IN INDIAN TERRITORIES (4)
+      {
+        id: 'his-ch2-01',
+        subjectId: 'history',
+        part: 'Part 01',
+        title: 'Overview, Presidencies & Carnatic Wars',
+        audioId: '1OiNmeTbPs1NPVaoHYl5vwnnchYfZIjJW',
+        audioSize: '7.2 MB',
+        enPdfId: '1Yx1sNmhf-VIZOZ_CyckQS_aIuP0mMl2c',
+        enPdfSize: '23 KB',
+        hiPdfId: '1QYP3IrTmonn7HI_LTcM231go1BEeC5MK',
+        hiPdfSize: '33 KB',
+      },
+      {
+        id: 'his-ch2-02',
+        subjectId: 'history',
+        part: 'Part 02',
+        title: 'Major Battles & Bengal Nawabs',
+        audioId: '10zPllSGItKGpSlyKCYqj04o8ps4U9vuW',
+        audioSize: '13.5 MB',
+        enPdfId: '1FGZcDFVV-ljAZGmDjPbMLqD10QD0-nZp',
+        enPdfSize: '26 KB',
+        hiPdfId: '1nyVyYC7GD51BHqJSTPZ06vEC10JBBPp9',
+        hiPdfSize: '37 KB',
+      },
+      {
+        id: 'his-ch2-03',
+        subjectId: 'history',
+        part: 'Part 03',
+        title: 'Mysore, Subsidiary Alliance & Punjab',
+        audioId: '1WmtpYdHTNAc3ygAnAsSg2vlaS82sN0b9',
+        audioSize: '13.1 MB',
+        enPdfId: '1qh9TqpF5Cowjj0IEejsGVgZr81FgqsBu',
+        enPdfSize: '21 KB',
+        hiPdfId: '1LM1I1xzSVXpmv_W8-4adr1nxvboCiRtc',
+        hiPdfSize: '31 KB',
+      },
+      {
+        id: 'his-ch2-04',
+        subjectId: 'history',
+        part: 'Part 04',
+        title: 'Afghan Wars, Burma & Exam Traps',
+        audioId: '1Ui-vszGTDoKxvIpOUPbPgQuy5M_FmpuN',
+        audioSize: '12.9 MB',
+        enPdfId: '1iB9ZMU79QBk4iqBghOdSKO3r5CAGo5R7',
+        enPdfSize: '22 KB',
+        hiPdfId: '1GpyNDmTK8FXhWyr6MD6cQkbPozWrOmJP',
+        hiPdfSize: '31 KB',
+      },
+
+      // SCIENCE - BIOLOGY (4)
+      {
+        id: 'sci-01',
+        subjectId: 'science',
+        part: 'Part 01',
+        title: 'Biology Intro & Branches',
+        keywords: 'aristotle lamarck treviranus botany theophrastus zoology microbiology leeuwenhoek genetics mendel cytology hooke immunology jenner',
+        audioId: '1W_kgGH7-STnAZLoi1uMk6RXakCl747j0',
+        audioSize: '9.6 MB',
+        enPdfId: '1FwHNXt9qMiMjZ68Vgq3TBX4CR8ieN4m5',
+        enPdfSize: '67 KB',
+        hiPdfId: '14EeAV_GOBjiqtOoFOHvSMxB4gghVF3Ik',
+        hiPdfSize: '153 KB',
+      },
+      {
+        id: 'sci-02',
+        subjectId: 'science',
+        part: 'Part 02',
+        title: 'Taxonomy & Five Kingdom Classification',
+        keywords: 'de candolle linnaeus binomial nomenclature systema naturae whittaker 1969 monera protista fungi chitin plantae animalia herbarium',
+        audioId: '1yVteuB8ZJgS1D_J_v5EeVRbcBbG2hJgE',
+        audioSize: '13.9 MB',
+        enPdfId: '17QR0sVCZmRXvBb94o41XKHXWfkJJlYf9',
+        enPdfSize: '100 KB',
+        hiPdfId: '1Nquw5pv2aK48u5Xbk9Hv62mQXepizEeC',
+        hiPdfSize: '188 KB',
+      },
+      {
+        id: 'sci-03',
+        subjectId: 'science',
+        part: 'Part 03',
+        title: 'Monera, Symbiosis & Acellular Structures',
+        keywords: 'archaebacteria cyanobacteria nostoc anabaena mycoplasma lichen mycorrhiza virus ivanowsky tmv viroids diener prions prusiner',
+        audioId: '1WFO8MTdo0vDcDHwYoABGonjF3AqV_XJc',
+        audioSize: '17.5 MB',
+        enPdfId: '1tHaSoQXzOUbqfCP4Jd7XtcbLdWQPg-gh',
+        enPdfSize: '79 KB',
+        hiPdfId: '1yYlOm-rDi5E-19Q7_t4E1Z4GjQN35Vu3',
+        hiPdfSize: '185 KB',
+      },
+      {
+        id: 'sci-04',
+        subjectId: 'science',
+        part: 'Part 04',
+        title: 'Biological Names (Animals & Plants)',
+        keywords: 'scientific names pavo cristatus panthera tigris leo pardus oryza sativa triticum aestivum camellia sinensis curcuma longa',
+        audioId: '18EwxdAOhlnSQpeIJXzruTM1noc1iCh18',
+        audioSize: '12.3 MB',
+        enPdfId: '1uGj2ZrUsHkRh9vDH7nxZv64cZORvINEd',
+        enPdfSize: '75 KB',
+        hiPdfId: '1ovqj_84KxPJneo9SaWjpdl957Lntm6TU',
+        hiPdfSize: '137 KB',
+      },
+
+      // PLANT KINGDOM (3)
+      {
+        id: 'sci-ch2-01',
+        subjectId: 'science',
+        part: 'Part 01',
+        title: 'Plant Introduction, Classification & Algae',
+        audioId: '1ixkcQYf84DcLlllBdejgXfDuQJSuShmw',
+        audioSize: '11.9 MB',
+        enPdfId: '1l2AxLhNr6-Gu1uJ9Do4Vl4Bf9A1PqJ4p',
+        enPdfSize: '30 KB',
+        hiPdfId: '10KufJLLPLWDvMY-Gg5zbamzrbtGcJEh7',
+        hiPdfSize: '49 KB',
+      },
+      {
+        id: 'sci-ch2-02',
+        subjectId: 'science',
+        part: 'Part 02',
+        title: 'Bryophyta & Pteridophyta',
+        audioId: '1XTPJIluDCeayae1l0GQpsylYASPPGcUR',
+        audioSize: '12.8 MB',
+        enPdfId: '14p-6O9IPrrePqfnydJyGWgIkQDRaeZIm',
+        enPdfSize: '23 KB',
+        hiPdfId: '1V_M1xmqWK9t-4oHvPGHR4iDEvnMaXkwr',
+        hiPdfSize: '39 KB',
+      },
+      {
+        id: 'sci-ch2-03',
+        subjectId: 'science',
+        part: 'Part 03',
+        title: 'Gymnosperms, Angiosperms, Monocots & Dicots',
+        audioId: '1bLMGGz6xopUobIE6W_qIW8UlN0svPRJE',
+        audioSize: '13.5 MB',
+        enPdfId: '1-sEUUDyqHszuT6p1w1YMLOSctxCDndkF',
+        enPdfSize: '23 KB',
+        hiPdfId: '1nUnJAJB_oytLJXmP5eaPG89jz4Z0bsLQ',
+        hiPdfSize: '36 KB',
+      },
+
+      // SUMMITS (10)
+      {
+        id: 'ca-summits-01',
+        subjectId: 'current-affairs',
+        part: 'Part 01',
+        title: 'G20, G7, WEF, UNCTAD & Global Summits',
+        audioId: '1YxtvFrN98lUdInRaYVFWIGxOLVj9c_of',
+        audioSize: '10.3 MB',
+        enPdfId: '1xIYj7Jsh_lojnUN_h24R8_4ME0qBTw9W',
+        enPdfSize: '164 KB',
+        hiPdfId: '1YUk9d6zjFJEIuS92QqfoDqbCByFW8E67',
+        hiPdfSize: '204 KB',
+      },
+      {
+        id: 'ca-summits-02',
+        subjectId: 'current-affairs',
+        part: 'Part 02',
+        title: 'BRICS Summits & Ministerial Meetings',
+        audioId: '1KbR6jWddhsqyhrJqSPcAX1pnx7q42u27',
+        audioSize: '9 MB',
+        enPdfId: '1J_z8hWvCgMXWcpJ7n7t-HrYehr6JEJli',
+        enPdfSize: '178 KB',
+        hiPdfId: '1O4TkBDeHZU0tARWN2y1V1rmIXjTzbmvr',
+        hiPdfSize: '177 KB',
+      },
+      {
+        id: 'ca-summits-03',
+        subjectId: 'current-affairs',
+        part: 'Part 03',
+        title: 'SCO, NATO, ASEAN, BIMSTEC, IORA & I2U2',
+        audioId: '1Af5XGdrWQSqLT04hHuKXKZHLCGZaMPrG',
+        audioSize: '12.8 MB',
+        enPdfId: '1d1HFoescyTZ0oHJo7srZsmS0xKbB9-83',
+        enPdfSize: '228 KB',
+        hiPdfId: '1-I2oM--zN_zfzDDBiWM43D27QlEMheWC',
+        hiPdfSize: '197 KB',
+      },
+      {
+        id: 'ca-summits-04',
+        subjectId: 'current-affairs',
+        part: 'Part 04',
+        title: 'Diplomacy, Defence, Security & Commonwealth',
+        audioId: '1noBwD1-hBKyc-3yQpNIeFZcHwkXmyAAY',
+        audioSize: '11.1 MB',
+        enPdfId: '1zRgznKMWUdZxhtVLPw2YNCmzbUZH2NKy',
+        enPdfSize: '194 KB',
+        hiPdfId: '1p2kbITfYRrQaec_8i-QjndoPB_3CglhN',
+        hiPdfSize: '191 KB',
+      },
+      {
+        id: 'ca-summits-05',
+        subjectId: 'current-affairs',
+        part: 'Part 05',
+        title: 'Governance, Policy, Finance & Urban India',
+        audioId: '1G3XIGCJn8niTkD-W_54U1PWfRFCNSZUy',
+        audioSize: '10.5 MB',
+        enPdfId: '1JgyBMn8A7s07LTgXbT1ENC8WyTgiRwNK',
+        enPdfSize: '160 KB',
+        hiPdfId: '1VjdrZoiEvRn4LTPTH_A7UdI8OUI9IcSj',
+        hiPdfSize: '158 KB',
+      },
+      {
+        id: 'ca-summits-06',
+        subjectId: 'current-affairs',
+        part: 'Part 06',
+        title: 'Climate, COP, UNCCD, Forests & Wildlife',
+        audioId: '1QX2nLjVn2zrLrIcbXWfsBqNW0FVOURUu',
+        audioSize: '15.5 MB',
+        enPdfId: '15mdXLUmbmXISS4F-ukZFE9FhaITtC-W4',
+        enPdfSize: '209 KB',
+        hiPdfId: '1UQwBO6ELmr5xZq5g5FPFLyrY9IVYWbid',
+        hiPdfSize: '209 KB',
+      },
+      {
+        id: 'ca-summits-07',
+        subjectId: 'current-affairs',
+        part: 'Part 07',
+        title: 'Clean Energy, Solar, Green Hydrogen & Water',
+        audioId: '12KDjKXiawApaSkTNBKsVuIXRk05B4tJL',
+        audioSize: '14.3 MB',
+        enPdfId: '1TMlD9nVP5wNp9ThqE61i7ISA3L4b2R9j',
+        enPdfSize: '141 KB',
+        hiPdfId: '1r07Gm8jOXSa37utZi_oed-Sh_iNikDlK',
+        hiPdfSize: '151 KB',
+      },
+      {
+        id: 'ca-summits-08',
+        subjectId: 'current-affairs',
+        part: 'Part 08',
+        title: 'AI, Telecom, Semiconductors, Space & Science',
+        audioId: '1PWg4WSFwVYDRvsD_Z7gFd076VgTKf4Rp',
+        audioSize: '7.6 MB',
+        enPdfId: '1dmZm1WWdjz1RCh5VYtljZGzE5fXrk_mc',
+        enPdfSize: '198 KB',
+        hiPdfId: '1EZCX1XMrkTs8U1TgapgaE9nvMKKOR4vx',
+        hiPdfSize: '183 KB',
+      },
+      {
+        id: 'ca-summits-09',
+        subjectId: 'current-affairs',
+        part: 'Part 09',
+        title: 'Health, Medicine, Culture, Spirituality & Heritage',
+        audioId: '1nGEHuAKU03ZTp-cBmVhiodLqxr2K3OxV',
+        audioSize: '10.9 MB',
+        enPdfId: '1IEtbDEz8_VtuQsMZi5ONwRYkAZSTXyzW',
+        enPdfSize: '178 KB',
+        hiPdfId: '1spSx-gvAFrK68Ek7TxG8CAB8BHjkSmnW',
+        hiPdfSize: '179 KB',
+      },
+      {
+        id: 'ca-summits-10',
+        subjectId: 'current-affairs',
+        part: 'Part 10',
+        title: 'Food, Agriculture, Textiles, Plastics & Aviation',
+        audioId: '1MAo91CAeXURsdY6JEm4juJZdBYR4ohr5',
+        audioSize: '11.5 MB',
+        enPdfId: '1zWVmxKyUVwADcrgmJ4mH599T7W8HUQ7o',
+        enPdfSize: '136 KB',
+        hiPdfId: '1U_EgV0aotQRaRB3W7oQJG7qdDht9XuPE',
+        hiPdfSize: '149 KB',
+      },
+
+      // CURRENT AFFAIRS 2026 - APPOINTMENTS (11)
+      {
+        id: 'ca-01',
+        subjectId: 'current-affairs',
+        part: 'Part 01',
+        title: 'Politics, State CMs & Governors',
+        keywords: 'appointments 2026 chief ministers governors state politics',
+        audioId: '1qaJI-3AtQQxdc5S9rbZrEX0IuY5z3Ti2',
+        audioSize: '10.2 MB',
+        enPdfId: '1huVy8GXbBl977VGfM9K375fAMPUV2tKE',
+        enPdfSize: '154 KB',
+        hiPdfId: '1MVXIuey-ddojok57vqlUbXquvKvzHCpd',
+        hiPdfSize: '154 KB',
+      },
+      {
+        id: 'ca-02',
+        subjectId: 'current-affairs',
+        part: 'Part 02',
+        title: 'Constitutional Offices & Global Politics',
+        keywords: 'appointments 2026 constitutional offices presidents prime ministers world leaders',
+        audioId: '14Sda9Nn-jcsiLZpaQ_5RlBu7Thq4lmlK',
+        audioSize: '13.7 MB',
+        enPdfId: '1Ea3Zx5UsZ7tND8rNEt4zfKMKFhcD0Tx6',
+        enPdfSize: '139 KB',
+        hiPdfId: '1bfjhJu_Krc4jT6ndLfcRwfsTuKODnzgC',
+        hiPdfSize: '134 KB',
+      },
+      {
+        id: 'ca-03',
+        subjectId: 'current-affairs',
+        part: 'Part 03',
+        title: 'Government & Public Bodies',
+        keywords: 'appointments 2026 government ministries psus public bodies commissions',
+        audioId: '1NwNq1zre7dmG7mBhZCZKoSB5fE8GwJk0',
+        audioSize: '14.0 MB',
+        enPdfId: '1r2DPL9CWR2jwpQ23MllwMQWYYFMNid5t',
+        enPdfSize: '198 KB',
+        hiPdfId: '1m8H2e_CsTDs22UeJUiSQ6SPdd4WxXplS',
+        hiPdfSize: '187 KB',
+      },
+      {
+        id: 'ca-04',
+        subjectId: 'current-affairs',
+        part: 'Part 04',
+        title: 'Finance, RBI, SEBI & Regulators',
+        keywords: 'appointments 2026 finance rbi sebi irdai banking regulators',
+        audioId: '10PDesdBb64ZkrV2SukBopNfKHgFIyPre',
+        audioSize: '15.1 MB',
+        enPdfId: '1lFeISKiwZCLDh3ntNJb4VvxO_qcC7_d8',
+        enPdfSize: '159 KB',
+        hiPdfId: '1fHSBvDW0M-rrRN4vdfIUxeVtpJEqmjGP',
+        hiPdfSize: '159 KB',
+      },
+      {
+        id: 'ca-05',
+        subjectId: 'current-affairs',
+        part: 'Part 05',
+        title: 'Finance, Taxation & Global Bodies',
+        keywords: 'appointments 2026 taxation cbdt cbic imf world bank adb global economic bodies',
+        audioId: '1-n3fh0XATo4wjgbRfd_CE25qzcaWrLxq',
+        audioSize: '13.8 MB',
+        enPdfId: '1qv2hLbHK3sCeqyCrbIBvM2FvBqZ2GujV',
+        enPdfSize: '168 KB',
+        hiPdfId: '1X0vVMMl3cFZFLfSu1Y2xjCJw5rCkE4Iw',
+        hiPdfSize: '162 KB',
+      },
+      {
+        id: 'ca-06',
+        subjectId: 'current-affairs',
+        part: 'Part 06',
+        title: 'Judiciary & Legal Appointments',
+        keywords: 'appointments 2026 supreme court chief justice high court attorney general legal',
+        audioId: '1r3l_ZmsGL1dUHJA2au8dgACyAxkpcFKC',
+        audioSize: '12.8 MB',
+        enPdfId: '1HUp8-Gwgx37T56ryQzxGl1ekIZgb-OeG',
+        enPdfSize: '203 KB',
+        hiPdfId: '1zT_sxwv45wARt3JKcmGhRNk_IlWI_11U',
+        hiPdfSize: '193 KB',
+      },
+      {
+        id: 'ca-07',
+        subjectId: 'current-affairs',
+        part: 'Part 07',
+        title: 'Defence & Armed Forces',
+        keywords: 'appointments 2026 army navy air force cds drdo defence forces',
+        audioId: '13y0JZLE3Od5437YBgvwhCytgPnzJbbyM',
+        audioSize: '11.8 MB',
+        enPdfId: '1TmPw_wAJRIob3c3xS-LfpTYrcphbFVdN',
+        enPdfSize: '156 KB',
+        hiPdfId: '1uiJ_ebjHrITCdknxHvgnu6FfpJDoOlak',
+        hiPdfSize: '153 KB',
+      },
+      {
+        id: 'ca-08',
+        subjectId: 'current-affairs',
+        part: 'Part 08',
+        title: 'Policing, Intelligence & Security',
+        keywords: 'appointments 2026 cbi ib raw nia bsf crpf cisf police security',
+        audioId: '1OejSyPO3xwfAykGTHfo8n5nMFXZyq2us',
+        audioSize: '18.8 MB',
+        enPdfId: '1iaSSA3kINJnNvAnzY8jEX4zBmB6MGrfx',
+        enPdfSize: '166 KB',
+        hiPdfId: '1sVy0wOhoHWXZaxSDlOQC_iLYSOsgw495',
+        hiPdfSize: '159 KB',
+      },
+      {
+        id: 'ca-09',
+        subjectId: 'current-affairs',
+        part: 'Part 09',
+        title: 'Diplomacy & International Bodies',
+        keywords: 'appointments 2026 ambassadors un unesco who international diplomacy',
+        audioId: '1ljjT8EdJTbfc7aFMKsdhSb53VHoOEG_K',
+        audioSize: '9.1 MB',
+        enPdfId: '1cR6EPuLDquDlHqzS-ZBTfQkRyJhhZ458',
+        enPdfSize: '191 KB',
+        hiPdfId: '1rX9mF-kuoXDLxNdAnQG8oqhlc5jcC6y6',
+        hiPdfSize: '186 KB',
+      },
+      {
+        id: 'ca-10',
+        subjectId: 'current-affairs',
+        part: 'Part 10',
+        title: 'Science, Education & Culture',
+        keywords: 'appointments 2026 isro ugc ncert iit csir science education culture',
+        audioId: '13tzwczKlNO4h0BrEMSrKud1mIOawokGX',
+        audioSize: '12.0 MB',
+        enPdfId: '1caPHaussJkBema0p3xGYCobPhA1w3jvH',
+        enPdfSize: '188 KB',
+        hiPdfId: '1GUVEkCJQGlIPmomapm0kNhwjaUHcf1av',
+        hiPdfSize: '184 KB',
+      },
+      {
+        id: 'ca-11',
+        subjectId: 'current-affairs',
+        part: 'Part 11',
+        title: 'Sports & One-Liners',
+        keywords: 'appointments 2026 bcci icc ioa sports coaches one liners',
+        audioId: '1fmoZSZikbYUQRetLAk_-hRIaWcJ8OH5V',
+        audioSize: '7.8 MB',
+        enPdfId: '1yJyVCg_vgUVS_5KiK-u5DTGRVC6bQx2N',
+        enPdfSize: '200 KB',
+        hiPdfId: '1wHNtwd7-NFT5d2zI96bm4rtKgGUCyk_i',
+        hiPdfSize: '214 KB',
+      },
+    ];
+
+    // ==================== EXACT GOOGLE DRIVE FOLDER HIERARCHY ====================
+    const FOLDER_TREE = {
+      id: 'root',
+      name: 'All Subjects',
+      driveId: '1FadAAmqhYLAhNrBTSG27zs2Eqv5lZjoj',
+      children: [
+        {
+          id: 'polity',
+          name: 'Indian Polity',
+          kind: 'Subject',
+          subjectId: 'polity',
+          icon: 'scale',
+          driveId: '1e4xapSG1QMgSw5Q3yE0aEBsPPNVOZL9o',
+          children: [
+            {
+              id: 'polity-ch1',
+              name: '1. Constitutional Development of India',
+              kind: 'Chapter',
+              subjectId: 'polity',
+              driveId: '15WSe_xTBWRhX-rxnEuUhvt79HH1I8wyY',
+              lessonIds: ['pol-01', 'pol-02', 'pol-03', 'pol-04']
+            },
+            {
+              id: 'polity-ch2',
+              name: '2. Making of Constitution',
+              kind: 'Chapter',
+              subjectId: 'polity',
+              driveId: '1uzniyPxtL9QvvUVRE8xraSzMyluPzglx',
+              lessonIds: ['pol-ch2-01', 'pol-ch2-02', 'pol-ch2-03']
+            }
+          ]
+        },
+        {
+          id: 'history',
+          name: 'History',
+          kind: 'Subject',
+          subjectId: 'history',
+          icon: 'landmark',
+          driveId: '1XGMuzWYASN9_UndrH6rdoNBF1GggyJGJ',
+          children: [
+            {
+              id: 'history-modern',
+              name: 'Modern History',
+              kind: 'Section',
+              subjectId: 'history',
+              driveId: '17N2bGf9bFYxErNeJLqk6-0urX2jNXG5X',
+              children: [
+                {
+                  id: 'history-modern-ch1',
+                  name: '1. Arrival of European Companies',
+                  kind: 'Chapter',
+                  subjectId: 'history',
+                  driveId: '1k0Vx3zP009ys18gCZzQD-pgX0qBu_UGJ',
+                  lessonIds: ['his-01', 'his-02', 'his-03']
+                },
+                {
+                  id: 'history-modern-ch2',
+                  name: '2. British Expansion in Indian Territories',
+                  kind: 'Chapter',
+                  subjectId: 'history',
+                  driveId: '1DvfLqbac0q63tO_kNuY8ru2BwgFZUXoH',
+                  lessonIds: ['his-ch2-01', 'his-ch2-02', 'his-ch2-03', 'his-ch2-04']
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'science',
+          name: 'Science',
+          kind: 'Subject',
+          subjectId: 'science',
+          icon: 'dna',
+          driveId: '1dQtPffPkYisIJASSi3e09CIOGTYl6c_Y',
+          children: [
+            {
+              id: 'science-biology',
+              name: 'Biology',
+              kind: 'Section',
+              subjectId: 'science',
+              driveId: '1HIpJ9sRL6SWQxkmXDEDTQvJBb-e_N9Tb',
+              children: [
+                {
+                  id: 'science-biology-ch1',
+                  name: '1. Introduction to Biology & Living World',
+                  kind: 'Chapter',
+                  subjectId: 'science',
+                  driveId: '1hYDKdB0XqZmloZXhRe1VTHPpbFO761WE',
+                  lessonIds: ['sci-01', 'sci-02', 'sci-03', 'sci-04']
+                },
+                {
+                  id: 'science-biology-ch2',
+                  name: '2. Plant Kingdom',
+                  kind: 'Chapter',
+                  subjectId: 'science',
+                  driveId: '1uBX11dVoBS2trJkRLSa79_rbrkaHCS1j',
+                  lessonIds: ['sci-ch2-01', 'sci-ch2-02', 'sci-ch2-03']
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'current-affairs',
+          name: 'Current Affairs',
+          kind: 'Subject',
+          subjectId: 'current-affairs',
+          icon: 'newspaper',
+          driveId: '1CezFMvoY2XGVFQQc6xCCxex1ICQFeVwU',
+          children: [
+            {
+              id: 'ca-2026',
+              name: '2026',
+              kind: 'Year',
+              subjectId: 'current-affairs',
+              driveId: '17ZM_iypS-brzN6iqG0kGFs_VqNo7SqC5',
+              children: [
+                {
+                  id: 'ca-2026-topicwise',
+                  name: 'Topic Wise',
+                  kind: 'Category',
+                  subjectId: 'current-affairs',
+                  driveId: '1f7Ul-S-8vBcQSFktTaIdR9etQuYlzVq-',
+                  children: [
+                    {
+                      id: 'ca-2026-topicwise-summits',
+                      name: '1. Summits',
+                      kind: 'Topic',
+                      subjectId: 'current-affairs',
+                      driveId: '1vyv6cX_8TBt07HOAxDgzdvI0_2WAZQyR',
+                      lessonIds: ['ca-summits-01', 'ca-summits-02', 'ca-summits-03', 'ca-summits-04', 'ca-summits-05', 'ca-summits-06', 'ca-summits-07', 'ca-summits-08', 'ca-summits-09', 'ca-summits-10']
+                    },
+                    {
+                      id: 'ca-2026-topicwise-appointment',
+                      name: '2. Appointment',
+                      kind: 'Topic',
+                      subjectId: 'current-affairs',
+                      driveId: '14twCVCCUJ1Ga3OfRzrNpiR8W1mCF4hzQ',
+                      lessonIds: ['ca-01','ca-02','ca-03','ca-04','ca-05','ca-06','ca-07','ca-08','ca-09','ca-10','ca-11']
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // ==================== DRIVE URL HELPERS ====================
+    const drivePreviewUrl = (id) => `https://drive.google.com/file/d/${id}/preview`;
+    const driveViewUrl = (id) => `https://drive.google.com/file/d/${id}/view?usp=sharing`;
+    const driveDownloadUrl = (id) => `https://drive.google.com/uc?export=download&id=${id}`;
+    const driveFolderUrl = (id) => `https://drive.google.com/drive/folders/${id}`;
+
+    // ==================== PERSISTENT STATE ====================
+    const STORAGE_KEY = 'audiobooks_hub_state_v1';
+
+
+(function studyHub() {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const icon = (name) => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${name}"></use></svg>`;
+  const escape = (value) => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const lessonsById = new Map(LESSONS.map(lesson => [lesson.id, lesson]));
+  const subjectsById = new Map(SUBJECTS.map(subject => [subject.id, subject]));
+  const validIds = (value) => Array.isArray(value) ? [...new Set(value.filter(id => lessonsById.has(id)))] : [];
+
+  function sanitizeState(data) {
+    const validEntries = (obj, accept) => Object.fromEntries(
+      Object.entries(obj && typeof obj === 'object' ? obj : {}).filter(([id, val]) => lessonsById.has(id) && accept(val))
+    );
+    return {
+      completed: validIds(data.completed),
+      bookmarked: validIds(data.bookmarked),
+      notes: validEntries(data.notes, val => typeof val === 'string'),
+      lang: data.lang === 'hi' ? 'hi' : 'en',
+      lastLessonId: lessonsById.has(data.lastLessonId) ? data.lastLessonId : null,
+      theme: data.theme === 'dark' ? 'dark' : 'light'
+    };
+  }
+  function readState() {
+    try { return sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}); }
+    catch { return sanitizeState({}); }
+  }
+  const state = readState();
+  function persist(next = state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); return true; }
+    catch { return false; }
+  }
+  const filters = { subject: 'all', status: 'all', search: '', browse: 'folders', folderPath: ['root'] };
+  const nodesById = new Map();
+  const lessonPathMap = new Map();
+  const lessonChapterMap = new Map();
+  function indexTree(node, trail) {
+    nodesById.set(node.id, node);
+    const nextTrail = node.id === 'root' ? [] : [...trail, node];
+    if (Array.isArray(node.lessonIds)) {
+      node.lessonIds.forEach(id => {
+        lessonPathMap.set(id, nextTrail.map(n => n.name).join(' › '));
+        lessonChapterMap.set(id, node);
+      });
+    }
+    if (Array.isArray(node.children)) {
+      node.children.forEach(child => indexTree(child, nextTrail));
+    }
+  }
+  indexTree(FOLDER_TREE, []);
+  function collectLessonIds(node) {
+    if (Array.isArray(node.lessonIds)) return node.lessonIds;
+    if (Array.isArray(node.children)) return node.children.flatMap(collectLessonIds);
+    return [];
+  }
+  function currentFolderNode() {
+    const id = filters.folderPath[filters.folderPath.length - 1] || 'root';
+    return nodesById.get(id) || FOLDER_TREE;
+  }
+  function openFolderPath(pathIds) {
+    filters.folderPath = pathIds.length ? pathIds : ['root'];
+    filters.browse = 'folders';
+    const topSubject = filters.folderPath[1] || 'all';
+    filters.subject = subjectsById.has(topSubject) ? topSubject : 'all';
+    renderLibrary();
+  }
+  let active = null;
+  let view = 'read';
+  let libraryScroll = 0;
+  let libraryOpener = '';
+  let menuId = null;
+  let expanded = false;
+  let localRoute = null;
+  let localRouteState = {};
+
+  function routeState() {
+    if (localRoute !== null) return localRouteState;
+    try { return history.state || {}; } catch { return {}; }
+  }
+  function setRoute(hash, push, details) {
+    if (localRoute === null) {
+      try {
+        if (push) history.pushState(details,'',hash);
+        else history.replaceState(details,'',hash);
+        return;
+      } catch { /* Some file previews only allow navigation within the page. */ }
+    }
+    localRoute = hash;
+    localRouteState = details;
+  }
+
+  function announce(message) { $('announce').textContent = message; }
+  function setTheme() {
+    document.documentElement.dataset.theme = state.theme;
+    const next = state.theme === 'dark' ? 'light' : 'dark';
+    $('themeButton').innerHTML = icon(next === 'light' ? 'sun' : 'moon');
+    $('themeButton').title = $('themeButton').ariaLabel = `Use ${next} theme`;
+  }
+  function syncLanguage() {
+    document.querySelectorAll('[data-lang]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
+    });
+  }
+  function filterLessons() {
+    const words = filters.search.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    return LESSONS.filter(lesson => {
+      if (filters.subject !== 'all' && lesson.subjectId !== filters.subject) return false;
+      const done = state.completed.includes(lesson.id);
+      if (filters.status === 'pending' && done) return false;
+      if (filters.status === 'completed' && !done) return false;
+      if (filters.status === 'bookmarked' && !state.bookmarked.includes(lesson.id)) return false;
+      const subject = subjectsById.get(lesson.subjectId);
+      const text = [subject.name, lessonPathMap.get(lesson.id), lesson.part, lesson.title, lesson.keywords].join(' ').toLocaleLowerCase();
+      return words.every(term => text.includes(term));
+    });
+  }
+  function renderSubjects() {
+    const items = [{id:'all', name:'All subjects', icon:'layers'}, ...SUBJECTS];
+    $('subjects').innerHTML = items.map(subject => {
+      const group = subject.id === 'all' ? LESSONS : LESSONS.filter(item => item.subjectId === subject.id);
+      const done = group.filter(item => state.completed.includes(item.id)).length;
+      return `<button type="button" class="subject-button" data-subject="${subject.id}" aria-pressed="${filters.subject === subject.id}" title="${escape(subject.name)} · ${done}/${group.length} complete">
+        <span class="subject-bubble ${subject.id}">${icon(subject.icon)}</span><span>${escape(subject.name)}</span><span class="subject-count">${group.length}</span></button>`;
+    }).join('');
+    $('subjectSelect').value = filters.subject;
+  }
+  function renderLessonRow(lesson, showPath = false) {
+    const sub = subjectsById.get(lesson.subjectId);
+    const markers = [
+      [state.bookmarked.includes(lesson.id),'bookmark','Bookmarked'],
+      [state.completed.includes(lesson.id),'check-circle','Completed'],
+      [Boolean(state.notes[lesson.id]?.trim()),'note','Has notes']
+    ].filter(([visible]) => visible).map(([, symbol, label]) => `<span title="${label}">${icon(symbol)}<span class="sr">${label}</span></span>`).join('');
+    const pathText = showPath ? lessonPathMap.get(lesson.id) : '';
+    return `<article class="lesson-row" data-id="${lesson.id}">
+      <span class="subject-bubble ${sub.id}">${icon(sub.icon)}</span>
+      <div><div class="meta">${escape(sub.shortName)}<span aria-hidden="true">·</span>${escape(lesson.part)}${markers}</div>
+      <h3><button type="button" data-action="title">${escape(lesson.title)}</button></h3>${pathText ? `<span class="lesson-path">${escape(pathText)}</span>` : ''}</div>
+      <div class="row-actions"><button type="button" class="btn row-read" data-action="read" aria-label="Read PDF, ${escape(lesson.title)}">${icon('book')}Read PDF</button>
+      <button type="button" class="btn row-listen" data-action="listen" aria-label="Listen to ${escape(lesson.title)}">${icon('headphones')}Listen</button>
+      <button type="button" class="more-button" data-action="options" aria-label="Options for ${escape(lesson.title)}" title="Lesson options">${icon('more')}</button></div></article>`;
+  }
+  function renderBreadcrumbs() {
+    const depth = filters.folderPath.length;
+    const isFolderView = filters.browse === 'folders' && filters.status === 'all' && !filters.search.trim();
+    $('folderNav').hidden = !isFolderView || depth <= 1;
+    if ($('folderNav').hidden) return;
+    $('crumbTrail').innerHTML = filters.folderPath.map((nodeId, idx) => {
+      const node = nodesById.get(nodeId) || FOLDER_TREE;
+      const isLast = idx === depth - 1;
+      const sep = idx > 0 ? `<span class="crumb-sep" aria-hidden="true">${icon('chevron-right')}</span>` : '';
+      return `${sep}<button type="button" class="crumb-btn" data-crumb-index="${idx}" ${isLast ? 'aria-current="page"' : ''}>${escape(node.name)}</button>`;
+    }).join('');
+  }
+  function renderLessons() {
+    const searching = Boolean(filters.search.trim());
+    const statusActive = filters.status !== 'all';
+    const flatMode = filters.browse === 'all' || searching || statusActive;
+    document.querySelectorAll('#browseToggle [data-browse]').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.browse === (flatMode && !searching && !statusActive ? 'all' : 'folders')));
+    });
+    $('browseToggle').hidden = searching || statusActive;
+
+    if (!flatMode) {
+      const node = currentFolderNode();
+      const hasChildren = Array.isArray(node.children) && node.children.length > 0;
+      const inSubfolder = filters.folderPath.length > 1;
+      $('clearFilters').hidden = !inSubfolder;
+      $('listTitle').textContent = node.name;
+      $('subjectFolder').hidden = !inSubfolder;
+      if (inSubfolder) $('subjectFolder').href = driveFolderUrl(node.driveId);
+      renderBreadcrumbs();
+
+      if (hasChildren) {
+        $('resultCount').textContent = `${node.children.length} ${node.children.length === 1 ? 'folder' : 'folders'}`;
+        $('resultCount').ariaLabel = `${node.children.length} folders`;
+        $('folderGrid').hidden = false;
+        $('lessons').hidden = true;
+        $('emptyState').hidden = true;
+        $('folderGrid').innerHTML = node.children.map(child => {
+          const ids = collectLessonIds(child);
+          const done = ids.filter(id => state.completed.includes(id)).length;
+          const subCount = Array.isArray(child.children) ? child.children.length : 0;
+          const summary = subCount
+            ? `${subCount} ${subCount === 1 ? 'folder' : 'folders'} · ${ids.length} parts · ${done}/${ids.length} done`
+            : `${ids.length} ${ids.length === 1 ? 'part' : 'parts'} · ${done}/${ids.length} done`;
+          const bubbleIcon = child.icon || 'folder';
+          return `<button type="button" class="folder-card" data-open-folder="${child.id}">
+            <span class="subject-bubble ${child.subjectId || ''}">${icon(bubbleIcon)}</span>
+            <span class="folder-card-body">
+              <span class="folder-kind" style="display:block">${escape(child.kind || 'Folder')}</span>
+              <span class="folder-name" style="display:block">${escape(child.name)}</span>
+              <span class="folder-sub" style="display:block">${summary}</span>
+            </span>
+            <svg class="ic folder-arrow" aria-hidden="true" focusable="false"><use href="#i-chevron-right"></use></svg>
+          </button>`;
+        }).join('');
+      } else {
+        const chapterLessons = (node.lessonIds || []).map(id => lessonsById.get(id)).filter(Boolean);
+        $('resultCount').textContent = `${chapterLessons.length} parts`;
+        $('resultCount').ariaLabel = `${chapterLessons.length} lesson parts`;
+        $('folderGrid').hidden = true;
+        $('lessons').hidden = !chapterLessons.length;
+        $('emptyState').hidden = Boolean(chapterLessons.length);
+        $('lessons').innerHTML = chapterLessons.map(lesson => renderLessonRow(lesson, false)).join('');
+      }
+      return;
+    }
+
+    // Flat / Search / Status Filter Mode
+    $('folderNav').hidden = true;
+    $('folderGrid').hidden = true;
+    const filtered = filterLessons();
+    const subject = subjectsById.get(filters.subject);
+    const changed = subject || statusActive || searching;
+    $('clearFilters').hidden = !changed;
+    $('listTitle').textContent = subject ? subject.name : 'All lessons';
+    $('resultCount').textContent = String(filtered.length);
+    $('resultCount').ariaLabel = `${filtered.length} matching lessons`;
+    $('subjectFolder').hidden = !subject;
+    if (subject) $('subjectFolder').href = driveFolderUrl(subject.folderId);
+    $('lessons').hidden = !filtered.length;
+    $('emptyState').hidden = Boolean(filtered.length);
+    $('lessons').innerHTML = filtered.map(lesson => renderLessonRow(lesson, true)).join('');
+  }
+  function renderLibrary() {
+    const last = lessonsById.get(state.lastLessonId);
+    const featured = last || LESSONS[0];
+    const s = subjectsById.get(featured.subjectId);
+    $('featureLabel').textContent = last ? 'Continue studying' : 'Start studying';
+    $('featureTitle').textContent = featured.title;
+    $('featureMeta').textContent = `${s.name} · ${featured.part}`;
+    $('jacketSubject').textContent = s.shortName;
+    $('jacketPart').textContent = featured.part;
+    $('libraryMeta').textContent = `${LESSONS.length} lessons · ${LESSONS.length * 2} companion PDFs`;
+    $('progressNumber').textContent = String(state.completed.length);
+    $('progressTotal').textContent = String(LESSONS.length);
+    $('overallProgress').max = LESSONS.length;
+    $('overallProgress').value = state.completed.length;
+    $('mobileProgress').textContent = `${state.completed.length} of ${LESSONS.length} lessons complete`;
+    $('statusSelect').value = filters.status;
+    renderSubjects();
+    renderLessons();
+  }
+  function resetFilters() {
+    Object.assign(filters, {subject:'all', status:'all', search:'', browse:'folders', folderPath:['root']});
+    $('searchInput').value = '';
+    renderLibrary();
+    $('searchInput').focus({preventScroll:true});
+  }
+  function renderMenu() {
+    const lesson = lessonsById.get(menuId);
+    if (!lesson) return;
+    const saved = state.bookmarked.includes(menuId);
+    const done = state.completed.includes(menuId);
+    $('menuLesson').textContent = lesson.title;
+    $('menuBookmark').innerHTML = icon('bookmark') + (saved ? 'Remove bookmark' : 'Bookmark');
+    $('menuDone').innerHTML = icon('check-circle') + (done ? 'Mark as pending' : 'Mark complete');
+    $('menuEnglish').href = driveViewUrl(lesson.enPdfId);
+    $('menuHindi').href = driveViewUrl(lesson.hiPdfId);
+  }
+  function setStatus(id, key) {
+    const found = state[key].includes(id);
+    state[key] = found ? state[key].filter(item => item !== id) : [...state[key], id];
+    persist();
+    if (active) { renderLessonStatus(); renderParts(); }
+    else renderLibrary();
+    if ($('lessonMenu').open) renderMenu();
+    announce(key === 'completed' ? (found ? 'Marked as pending' : 'Lesson completed') : (found ? 'Bookmark removed' : 'Lesson bookmarked'));
+  }
+
+  // Each edition keeps its own Drive frame while this lesson is open.
+  const pdfEditions = new Map();
+  let pdfWait = 0;
+  function clearPdf() {
+    clearTimeout(pdfWait);
+    pdfEditions.clear();
+    $('pdfFrames').replaceChildren();
+    $('pdfStatus').replaceChildren();
+    $('pdfStatus').hidden = true;
+  }
+  function showPdfStatus(message, retry = false) {
+    const status = $('pdfStatus');
+    status.replaceChildren(document.createTextNode(message));
+    if (retry) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Retry';
+      button.onclick = () => {
+        pdfEditions.get(state.lang)?.remove();
+        pdfEditions.delete(state.lang);
+        updatePdf();
+      };
+      const link = document.createElement('a');
+      link.href = $('openPdf').href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Open in Drive';
+      status.append(' ',button,' · ',link);
+    }
+    status.hidden = !message;
+  }
+  function updatePdf() {
+    const language = state.lang;
+    const hindi = language === 'hi';
+    const label = hindi ? 'हिन्दी' : 'English';
+    const id = hindi ? active.hiPdfId : active.enPdfId;
+    $('openPdf').href = driveViewUrl(id);
+    $('downloadPdf').href = driveDownloadUrl(id);
+    $('pdfMeta').textContent = `${label} · ${hindi ? active.hiPdfSize : active.enPdfSize}`;
+    clearTimeout(pdfWait);
+    pdfEditions.forEach((iframe, lang) => { iframe.hidden = lang !== language; });
+    if (!navigator.onLine) { showPdfStatus('Connect to the internet to load this PDF.',true); return; }
+    let iframe = pdfEditions.get(language);
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.title = `${label} PDF · ${active.title}`;
+      iframe.allowFullscreen = true;
+      iframe.addEventListener('load', () => {
+        iframe.dataset.loaded = 'true';
+        if (pdfEditions.get(state.lang) === iframe) {
+          clearTimeout(pdfWait);
+          showPdfStatus('');
+        }
+      });
+      iframe.addEventListener('error', () => {
+        if (pdfEditions.get(state.lang) === iframe) {
+          clearTimeout(pdfWait);
+          showPdfStatus('Preview unavailable.',true);
+        }
+      });
+      iframe.src = drivePreviewUrl(id);
+      pdfEditions.set(language, iframe);
+      $('pdfFrames').append(iframe);
+    }
+    iframe.hidden = false;
+    if (iframe.dataset.loaded) { showPdfStatus(''); return; }
+    showPdfStatus('Opening PDF…');
+    pdfWait = window.setTimeout(() => showPdfStatus('Preview taking a while?',true),8500);
+  }
+
+  const driveAudioBox = $('driveAudioBox');
+  const driveAudioToggle = $('toggleDriveDrawer');
+
+  function setDrivePlayerVisible(visible) {
+    if (visible && !driveAudioBox.firstElementChild) {
+      const frame = document.createElement('iframe');
+      frame.title = `Drive audiobook player · ${active.title}`;
+      frame.allow = 'autoplay; fullscreen';
+      frame.src = drivePreviewUrl(active.audioId);
+      driveAudioBox.append(frame);
+    }
+    driveAudioBox.hidden = !visible;
+    driveAudioToggle.setAttribute('aria-expanded', String(visible));
+    driveAudioToggle.textContent = visible ? 'Hide player' : 'Show player';
+  }
+
+  function resetPlayer() {
+    driveAudioBox.replaceChildren();
+    setDrivePlayerVisible(false);
+  }
+
+  driveAudioToggle.addEventListener('click', () => {
+    setDrivePlayerVisible(driveAudioBox.hidden);
+  });
+
+  function renderLessonStatus() {
+    const done = state.completed.includes(active.id);
+    const saved = state.bookmarked.includes(active.id);
+    $('doneLesson').setAttribute('aria-pressed', String(done));
+    $('doneLesson').querySelector('span').textContent = done ? 'Completed' : 'Mark done';
+    $('saveLesson').setAttribute('aria-pressed', String(saved));
+    $('saveLesson').title = $('saveLesson').ariaLabel = saved ? 'Remove bookmark' : 'Bookmark lesson';
+  }
+  function renderParts() {
+    const chapter = lessonChapterMap.get(active.id);
+    const group = chapter.lessonIds.map(id => lessonsById.get(id));
+    $('partsCount').textContent = String(group.length);
+    $('parts').innerHTML = group.map(item => `<button type="button" class="part-button" data-part="${item.id}" aria-current="${item.id === active.id}">
+      <span class="part-number">${escape(item.part.replace(/^Part\s+/i,''))}</span><span>${escape(item.title)}</span>${state.completed.includes(item.id) ? icon('check-circle')+'<span class="sr">Completed</span>' : ''}</button>`).join('');
+  }
+  function renderCurrent() {
+    const subject = subjectsById.get(active.subjectId);
+    const chapter = lessonChapterMap.get(active.id);
+    const index = LESSONS.indexOf(active);
+    $('lessonSubject').textContent = lessonPathMap.get(active.id) || subject.name;
+    $('lessonPart').textContent = active.part;
+    $('lessonTitle').textContent = active.title;
+    $('chapterName').textContent = chapter.name.replace(/^\d+\.\s*/, '');
+    $('listeningTitle').textContent = active.title;
+    $('audioMeta').textContent = `M4A · ${active.audioSize}`;
+    $('openAudio').href = $('openAudioSmall').href = driveViewUrl(active.audioId);
+    $('downloadAudio').href = driveDownloadUrl(active.audioId);
+    $('chapterFolder').href = driveFolderUrl(chapter.driveId);
+    $('prev').disabled = index === 0;
+    $('next').disabled = index === LESSONS.length - 1;
+    $('jump').value = active.id;
+    $('notes').value = state.notes[active.id] || '';
+    $('notesLesson').textContent = `${subject.shortName} · ${active.part} · ${active.title}`;
+    $('notesStatus').textContent = 'Notes save on this device.';
+    renderLessonStatus();
+    renderParts();
+  }
+  function syncDockHeight() {
+    if (active && view === 'read') {
+      document.body.style.setProperty('--dock-height', `${Math.ceil($('audioPanel').getBoundingClientRect().height)}px`);
+    }
+  }
+  function applyMode(mode) {
+    view = mode;
+    $('studyLayout').dataset.view = mode;
+    document.body.dataset.reading = String(mode === 'read');
+    $('pdfPanel').hidden = mode !== 'read';
+    document.querySelectorAll('[data-mode]').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.mode === mode)));
+    if (mode === 'read') updatePdf();
+    driveAudioToggle.hidden = mode !== 'read';
+    if (mode === 'listen') setDrivePlayerVisible(true);
+    syncDockHeight();
+  }
+  function setExpanded(on) {
+    if (on === expanded) return;
+    expanded = on;
+    document.body.classList.toggle('focus-reader', on);
+    for (const id of ['sitebar','studyHeading','modeRow','outline']) $(id).inert = on;
+    $('expandReader').setAttribute('aria-pressed', String(on));
+    $('expandReader').title = $('expandReader').ariaLabel = on ? 'Exit expanded reader' : 'Expand reader';
+    $('expandReader').innerHTML = icon(on ? 'collapse' : 'expand');
+    if (active) $('expandReader').focus({preventScroll:true});
+  }
+  function toggleExpand() {
+    if (expanded && localRoute === null && routeState().hubFocus) { history.back(); return; }
+    const on = !expanded;
+    setRoute(localRoute ?? location.hash, on, {...routeState(), hubFocus:on});
+    setExpanded(on);
+  }
+  function renderRoute() {
+    const route = /^#lesson\/([^/]+)\/(read|listen)$/.exec(localRoute ?? location.hash);
+    const lesson = route ? lessonsById.get(route[1]) : null;
+    if (lesson) {
+      const changed = active?.id !== lesson.id;
+      const entering = !active;
+      if (changed) {
+        if (entering) libraryScroll = window.scrollY;
+        resetPlayer();
+        clearPdf();
+        active = lesson;
+        state.lastLessonId = lesson.id;
+        persist();
+        $('studio').hidden = false;
+        $('library').hidden = true;
+        renderCurrent();
+      }
+      if (changed || view !== route[2]) applyMode(route[2]);
+      setExpanded(Boolean(routeState().hubFocus && route[2] === 'read'));
+      document.title = `${lesson.title} · AudioBooks Hub`;
+      if (changed) {
+        window.scrollTo(0,0);
+        $('lessonTitle').focus({preventScroll:true});
+      }
+    } else {
+      const returning = Boolean(active);
+      if (returning) {
+        if ($('notesDialog').open) $('notesDialog').close();
+        setExpanded(false);
+        resetPlayer();
+        clearPdf();
+      }
+      active = null;
+      document.body.dataset.reading = 'false';
+      $('studio').hidden = true;
+      $('library').hidden = false;
+      document.title = 'AudioBooks · ExamFusion Prep';
+      renderLibrary();
+      if (returning) {
+        window.scrollTo(0,libraryScroll);
+        (libraryOpener && document.querySelector(libraryOpener) || $('mainContent')).focus({preventScroll:true});
+      }
+    }
+  }
+  function openLesson(id, mode) {
+    if (!lessonsById.has(id)) return;
+    const hash = `#lesson/${id}/${mode}`;
+    if (!active) setRoute(hash,true,{hubFromLibrary:true});
+    else if ((localRoute ?? location.hash) !== hash) setRoute(hash,false,{...routeState(),hubFocus:false});
+    renderRoute();
+  }
+  function backToLibrary() {
+    if (!active) { window.scrollTo(0,0); return; }
+    if (localRoute === null && routeState().hubFromLibrary) history.back();
+    else { setRoute('#library',false,{}); renderRoute(); }
+  }
+  function changeLesson(id) {
+    openLesson(id,view);
+  }
+  function buildSelectors() {
+    $('subjectSelect').innerHTML = '<option value="all">All subjects</option>' + SUBJECTS.map(s => `<option value="${s.id}">${escape(s.name)}</option>`).join('');
+    $('jump').innerHTML = SUBJECTS.map(s => `<optgroup label="${escape(s.name)}">${LESSONS.filter(l => l.subjectId === s.id).map(l => `<option value="${l.id}">${l.part} · ${escape(l.title)}</option>`).join('')}</optgroup>`).join('');
+  }
+  $('importAudioProgress').addEventListener('click', () => $('audioProgressFile').click());
+  $('audioProgressFile').addEventListener('change', async event => {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file) return;
+    const status = $('audioProgressStatus');
+    try {
+      const backup = JSON.parse(await file.text());
+      if (backup?.format !== STORAGE_KEY || !Array.isArray(backup.progress?.completed) ||
+          !Array.isArray(backup.progress?.bookmarked)) throw new Error('Invalid AudioBooks backup.');
+      const imported = sanitizeState(backup.progress);
+      const next = {
+        ...state,
+        completed: [...new Set([...state.completed, ...imported.completed])],
+        bookmarked: [...new Set([...state.bookmarked, ...imported.bookmarked])],
+        notes: {...imported.notes, ...state.notes},
+        lastLessonId: state.lastLessonId || imported.lastLessonId
+      };
+      if (!persist(next)) {
+        status.textContent = 'Could not save progress. Check browser storage and try again.';
+        return;
+      }
+      Object.assign(state, next);
+      renderLibrary();
+      status.textContent = 'AudioBooks progress imported.';
+    } catch {
+      status.textContent = 'Choose the AudioBooks progress JSON exported from the previous site.';
+    }
+  });
+  $('themeButton').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; setTheme(); persist(); });
+  document.querySelectorAll('[data-lang]').forEach(btn => btn.addEventListener('click', () => {
+    if (state.lang === btn.dataset.lang) return;
+    state.lang = btn.dataset.lang;
+    persist();
+    syncLanguage();
+    if (active && view === 'read') updatePdf();
+    announce(state.lang === 'hi' ? 'हिन्दी PDF selected' : 'English PDF selected');
+  }));
+  $('subjects').addEventListener('click', event => {
+    const btn = event.target.closest('[data-subject]');
+    if (!btn) return;
+    const subId = btn.dataset.subject;
+    if (subId === 'all') {
+      openFolderPath(['root']);
+    } else {
+      openFolderPath(['root', subId]);
+    }
+    $('subjects').querySelector(`[data-subject="${filters.subject}"]`)?.focus({preventScroll:true});
+  });
+  $('subjectSelect').addEventListener('change', e => {
+    const subId = e.target.value;
+    openFolderPath(subId === 'all' ? ['root'] : ['root', subId]);
+  });
+  $('browseToggle').addEventListener('click', event => {
+    const btn = event.target.closest('[data-browse]');
+    if (!btn) return;
+    filters.browse = btn.dataset.browse;
+    renderLibrary();
+  });
+  $('folderGrid').addEventListener('click', event => {
+    const card = event.target.closest('[data-open-folder]');
+    if (!card) return;
+    const nextId = card.dataset.openFolder;
+    openFolderPath([...filters.folderPath, nextId]);
+  });
+  $('crumbTrail').addEventListener('click', event => {
+    const btn = event.target.closest('[data-crumb-index]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.crumbIndex);
+    if (Number.isFinite(idx) && idx >= 0 && idx < filters.folderPath.length - 1) {
+      openFolderPath(filters.folderPath.slice(0, idx + 1));
+    }
+  });
+  $('folderBack').addEventListener('click', () => {
+    if (filters.folderPath.length > 1) {
+      openFolderPath(filters.folderPath.slice(0, -1));
+    }
+  });
+  $('statusSelect').addEventListener('change', e => { filters.status = e.target.value; renderLessons(); });
+  $('searchInput').addEventListener('input', e => { filters.search = e.target.value; renderLessons(); });
+  $('clearFilters').addEventListener('click',resetFilters);
+  $('showAll').addEventListener('click',resetFilters);
+  $('lessons').addEventListener('click', event => {
+    const btn = event.target.closest('button[data-action]');
+    if (!btn) return;
+    const id = btn.closest('[data-id]').dataset.id;
+    const action = btn.dataset.action;
+    if (action === 'options') {
+      menuId = id;
+      renderMenu();
+      $('lessonMenu').showModal();
+    } else {
+      libraryOpener = `[data-id="${id}"] [data-action="${action}"]`;
+      openLesson(id, action === 'listen' ? 'listen' : 'read');
+    }
+  });
+  $('closeMenu').addEventListener('click', () => $('lessonMenu').close());
+  $('menuBookmark').addEventListener('click', () => setStatus(menuId,'bookmarked'));
+  $('menuDone').addEventListener('click', () => setStatus(menuId,'completed'));
+  $('lessonMenu').addEventListener('close', () => {
+    const trigger = $('lessons').querySelector(`[data-id="${menuId}"] [data-action="options"]`);
+    (trigger || $('statusSelect')).focus({preventScroll:true});
+    menuId = null;
+  });
+  for (const [id,mode] of [['featureRead','read'],['featureListen','listen']]) {
+    $(id).addEventListener('click', () => {
+      libraryOpener = '#' + id;
+      openLesson(state.lastLessonId || LESSONS[0].id, mode);
+    });
+  }
+  document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+    if (active) openLesson(active.id,btn.dataset.mode);
+  }));
+  $('home').addEventListener('click',backToLibrary);
+  $('backToLibrary').addEventListener('click',backToLibrary);
+  $('expandReader').addEventListener('click',toggleExpand);
+  $('prev').addEventListener('click', () => { const l = LESSONS[LESSONS.indexOf(active)-1]; if (l) changeLesson(l.id); });
+  $('next').addEventListener('click', () => { const l = LESSONS[LESSONS.indexOf(active)+1]; if (l) changeLesson(l.id); });
+  $('jump').addEventListener('change', e => changeLesson(e.target.value));
+  $('parts').addEventListener('click', e => { const btn = e.target.closest('[data-part]'); if (btn) changeLesson(btn.dataset.part); });
+  $('saveLesson').addEventListener('click', () => setStatus(active.id,'bookmarked'));
+  $('doneLesson').addEventListener('click', () => setStatus(active.id,'completed'));
+  $('notesButton').addEventListener('click', () => { $('notesDialog').showModal(); $('notes').focus(); });
+  $('closeNotes').addEventListener('click', () => $('notesDialog').close());
+  $('notes').addEventListener('input', e => {
+    if (!active) return;
+    state.notes[active.id] = e.target.value;
+    $('notesStatus').textContent = persist() ? 'Saved on this device.' : 'Saved for this session. Device storage is unavailable.';
+  });
+  for (const dialog of [$('lessonMenu'),$('notesDialog')]) {
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+  }
+  document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); $('mainContent').focus(); });
+  document.addEventListener('keydown', event => {
+    if ($('notesDialog').open || $('lessonMenu').open) return;
+    const tag = document.activeElement?.tagName;
+    const typing = ['INPUT','SELECT','TEXTAREA'].includes(tag);
+    if (event.key === 'Escape') {
+      if (expanded) { event.preventDefault(); toggleExpand(); }
+      else if (active && !typing) backToLibrary();
+      return;
+    }
+    if (!active || typing || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key.toLowerCase() === 'l' && view === 'read') {
+      state.lang = state.lang === 'hi' ? 'en' : 'hi';
+      persist();
+      syncLanguage();
+      updatePdf();
+      announce(state.lang === 'hi' ? 'हिन्दी PDF selected' : 'English PDF selected');
+    } else if (event.key.toLowerCase() === 'f' && view === 'read') {
+      toggleExpand();
+    } else if (event.key === '[') {
+      const l = LESSONS[LESSONS.indexOf(active)-1];
+      if (l) changeLesson(l.id);
+    } else if (event.key === ']') {
+      const l = LESSONS[LESSONS.indexOf(active)+1];
+      if (l) changeLesson(l.id);
+    }
+  });
+  window.addEventListener('popstate', renderRoute);
+  window.addEventListener('hashchange', () => {
+    if (!location.hash.startsWith('#lesson/') && !active) return;
+    renderRoute();
+  });
+  window.addEventListener('online', () => { if (active && view === 'read') updatePdf(); });
+  window.addEventListener('offline', () => { if (active && view === 'read') showPdfStatus('You are offline.',true); });
+  window.addEventListener('resize', syncDockHeight);
+  if ('ResizeObserver' in window) new ResizeObserver(syncDockHeight).observe($('audioPanel'));
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch {}
+  buildSelectors();
+  setTheme();
+  syncLanguage();
+  renderRoute();
+})();
+
+  </script>
+</body>
+</html>
