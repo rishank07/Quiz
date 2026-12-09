@@ -187,6 +187,15 @@
           globalName: "EF_RAPID_EXTRA_INDEX",
           sectionPrefix: INDEX_PREFIX,
           limit: 24
+        }),
+        window.efCreateSearchWorker({
+          workerUrl: WORKER_SRC,
+          logicUrl: LOGIC_SRC,
+          indexUrl: "/search-snippets-current-affairs-november2026.js?v=20261209novca1",
+          mode: "snippet",
+          globalName: "EF_NOVEMBER_CA_RAPID_INDEX",
+          sectionPrefix: INDEX_PREFIX,
+          limit: 24
         })
       ].filter(Boolean);
       if (!searchClients.length) throw new Error("Rapid Practice search clients unavailable");

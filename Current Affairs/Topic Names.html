@@ -740,7 +740,7 @@
     }
 </style>
   <script defer src="/home-nav.js?v=20260930movetop3"></script>
-  <script defer src="/back-parent-map.js?v=20261121obituaries1"></script>
+  <script defer src="/back-parent-map.js?v=20261209novca1"></script>
   <script defer src="/back-nav.js?v=20261007searchaudit1"></script>
     <script defer src="/ca-move-top-v3.js?v=20260930r2"></script>
 </head>
@@ -833,6 +833,10 @@
                     </a>
                     <a href="./Topic Names/2026/Month Wise/OCTOBER2026.html" onclick="openPage(event)">
                       <i class="fa-solid fa-calendar-day"></i><span class="bilabel"><span class="bilabel-en">October 2026</span><span class="bilabel-hi">अक्टूबर 2026</span></span>
+                      <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="./Topic Names/2026/Month Wise/NOVEMBER2026.html" onclick="openPage(event)">
+                      <i class="fa-solid fa-calendar-day"></i><span class="bilabel"><span class="bilabel-en">November 2026</span><span class="bilabel-hi">नवंबर 2026</span></span>
                       <i class="fa-solid fa-arrow-right"></i>
                     </a>
                   </div>
@@ -1072,13 +1076,26 @@
         })
       : null;
 
+    const novemberSearchClient = (typeof efCreateSearchWorker === "function")
+      ? efCreateSearchWorker({
+          workerUrl: new URL("../search-worker.js?v=20261112octca1", document.baseURI).href,
+          logicUrl: new URL("../search-logic.js?v=20261112octca1", document.baseURI).href,
+          indexUrl: new URL("../search-snippets-current-affairs-november2026.js?v=20261209novca1", document.baseURI).href,
+          mode: "snippet",
+          globalName: "EF_NOVEMBER_CA_INDEX",
+          sectionPrefix: CA_SNIPPET_PREFIX,
+          limit: 40
+        })
+      : null;
+
     function warmCurrentAffairsSearch() {
+      if (novemberSearchClient) novemberSearchClient.warm().catch(function () {});
       if (searchWorkerClient) searchWorkerClient.warm().catch(function () {});
       if (obituariesSearchClient) obituariesSearchClient.warm().catch(function () {});
     }
 
     function searchCurrentAffairs(query) {
-      return Promise.all([searchWorkerClient, obituariesSearchClient].filter(Boolean).map(function (client) {
+      return Promise.all([searchWorkerClient, obituariesSearchClient, novemberSearchClient].filter(Boolean).map(function (client) {
         return client.search(query).catch(function () { return []; });
       })).then(function (results) {
         return results.flat().sort(function (a, b) { return (a.score || 0) - (b.score || 0); }).slice(0, 40);
@@ -1306,4 +1323,3 @@
 </body>
 
 </html>
-

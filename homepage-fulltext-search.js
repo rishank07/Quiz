@@ -21,6 +21,26 @@
   // worker slot and release each index as soon as its results arrive.
   var SOURCES = [
     {
+      id: "currentaffairsnovember",
+      label: "Current Affairs",
+      icon: "fa-newspaper",
+      indexUrl: "search-snippets-current-affairs-november2026.js?v=20261209novca1",
+      mode: "snippet",
+      globalName: "EF_NOVEMBER_CA_INDEX",
+      sectionPrefix: "./Current%20Affairs/Topic%20Names/",
+      limit: 8
+    },
+    {
+      id: "currentaffairsnovemberrapid",
+      label: "Current Affairs Rapid Practice",
+      icon: "fa-bolt",
+      indexUrl: "search-snippets-current-affairs-november2026.js?v=20261209novca1",
+      mode: "snippet",
+      globalName: "EF_NOVEMBER_CA_RAPID_INDEX",
+      sectionPrefix: "./Current%20Affairs/Topic%20Names/Rapid%20Practice/",
+      limit: 8
+    },
+    {
       id: "currentaffairsobituaries",
       label: "Current Affairs",
       icon: "fa-newspaper",
