@@ -11,11 +11,20 @@ integration. Select these settings:
 | Build command | `python3 tools/build-cloudflare-pages.py` |
 | Build output directory | `cloudflare-dist` |
 
-The build uses Python's standard library. It does not need npm packages,
-Functions, Workers, R2, API keys, or a separate upload step. GitHub remains the
-source of truth; future pushes rebuild the deployment automatically. The
+The static build uses Python's standard library. GitHub remains the
+source of truth and pushes rebuild the deployment automatically. The
 existing GitHub Pages website continues serving the unchanged source files
 until the custom domain is moved.
+
+## Shared Gemini access for QuestionVault
+
+The Pages Function at `/api/questionvault/gemini` is the only route listed in
+`_routes.json`. It forwards QuestionVault's AI requests to Gemini. In the Pages
+project's Production **Settings → Variables and Secrets**, add
+`GEMINI_API_KEY` as an encrypted secret using a fresh key from the intended
+Gemini project. Redeploy, then confirm that QuestionVault's API status shows
+“Using ExamFusion Gemini” with the personal key field cleared. A user's own
+key takes priority when set. The rest of the site runs from static files.
 
 ## What the build prepares
 
@@ -41,9 +50,9 @@ The current source includes two search indexes and two PDFs larger than the
   existing navigation and app scripts read the route.
 - The generated service-worker cache version includes the build revision.
   Static parts use content hashes, and the worker script uses `no-cache`.
-- Internal tools, audit files, GitHub configuration and the old `CNAME` are
-  omitted from the public output. The build refuses oversized unsupported
-  assets, more than 20,000 files, Functions, or an advanced-mode Worker.
+- Internal tools, audit files, GitHub configuration, server source and the
+  old `CNAME` are omitted from the public output. The build refuses oversized
+  unsupported assets and more than 20,000 static files.
 
 Source PDFs, quiz content, question IDs, and production JavaScript are not
 modified. `cloudflare-dist` is generated and must not be committed.

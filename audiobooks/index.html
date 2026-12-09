@@ -4,6 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      const themeKey = 'efp_black_mode';
+      function syncHomeTheme() {
+        let blackMode = false;
+        try { blackMode = localStorage.getItem(themeKey) === 'on'; } catch {}
+        document.documentElement.dataset.theme = blackMode ? 'dark' : 'light';
+      }
+      syncHomeTheme();
+      window.addEventListener('pageshow', syncHomeTheme);
+      window.addEventListener('storage', event => {
+        if (event.key === themeKey || event.key === null) syncHomeTheme();
+      });
+    })();
+  </script>
   <title>AudioBooks · ExamFusion Prep</title>
   <link rel="canonical" href="https://examfusionprep.com/audiobooks/">
   <link rel="icon" href="/favicon.png">
@@ -361,8 +376,6 @@ body.focus-reader { overflow: hidden; }
 <symbol id="i-landmark" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v1H3zM3 20h18M5 17h14M6 10v7m4-7v7m4-7v7m4-7v7"/></symbol>
 <symbol id="i-dna" viewBox="0 0 24 24"><path d="M5 2c0 5 2 7 7 10s7 5 7 10M19 2c0 5-3 7-7 10s-7 5-7 10M6 5h12M8.5 8h7m-7 8h7M6 19h12"/></symbol>
 <symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M4 4h14v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM18 8h3v10a2 2 0 0 1-2 2"/><path d="M7 8h7m-7 4h4m-4 4h7"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.7 13.2A8.8 8.8 0 0 1 10.8 3.3a8.9 8.9 0 1 0 9.9 9.9z"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
 </defs></svg>
   <a class="skip" href="#mainContent">Skip to content</a>
   <header class="sitebar" id="sitebar">
@@ -373,7 +386,6 @@ body.focus-reader { overflow: hidden; }
       <span class="exam-list">SSC <b>·</b> Railway <b>·</b> UPSC <b>·</b> BPSC</span>
       <div class="bar-actions">
         <a class="folder-link" href="https://drive.google.com/drive/folders/1FadAAmqhYLAhNrBTSG27zs2Eqv5lZjoj?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Open study folder in Google Drive"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-folder"></use></svg><span>Drive folder</span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-external"></use></svg></a>
-        <button type="button" class="icon-button" id="themeButton" aria-label="Switch theme"></button>
       </div>
     </div>
   </header>
@@ -1299,8 +1311,7 @@ body.focus-reader { overflow: hidden; }
       bookmarked: validIds(data.bookmarked),
       notes: validEntries(data.notes, val => typeof val === 'string'),
       lang: data.lang === 'hi' ? 'hi' : 'en',
-      lastLessonId: lessonsById.has(data.lastLessonId) ? data.lastLessonId : null,
-      theme: data.theme === 'dark' ? 'dark' : 'light'
+      lastLessonId: lessonsById.has(data.lastLessonId) ? data.lastLessonId : null
     };
   }
   function readState() {
@@ -1383,12 +1394,6 @@ body.focus-reader { overflow: hidden; }
   }
 
   function announce(message) { $('announce').textContent = message; }
-  function setTheme() {
-    document.documentElement.dataset.theme = state.theme;
-    const next = state.theme === 'dark' ? 'light' : 'dark';
-    $('themeButton').innerHTML = icon(next === 'light' ? 'sun' : 'moon');
-    $('themeButton').title = $('themeButton').ariaLabel = `Use ${next} theme`;
-  }
   function syncLanguage() {
     document.querySelectorAll('[data-lang]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.lang === state.lang));
@@ -1838,7 +1843,6 @@ body.focus-reader { overflow: hidden; }
       status.textContent = 'Choose the AudioBooks progress JSON exported from the previous site.';
     }
   });
-  $('themeButton').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; setTheme(); persist(); });
   document.querySelectorAll('[data-lang]').forEach(btn => btn.addEventListener('click', () => {
     if (state.lang === btn.dataset.lang) return;
     state.lang = btn.dataset.lang;
@@ -1983,7 +1987,6 @@ body.focus-reader { overflow: hidden; }
   if ('ResizeObserver' in window) new ResizeObserver(syncDockHeight).observe($('audioPanel'));
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch {}
   buildSelectors();
-  setTheme();
   syncLanguage();
   renderRoute();
 })();

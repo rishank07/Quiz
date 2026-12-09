@@ -3,7 +3,7 @@
 
 Run from the repository root: python3 tools/build-cloudflare-pages.py
 Cloudflare build output directory: cloudflare-dist
-Only Python's standard library is required; no Functions or paid storage.
+Only Python's standard library is required to build the static assets.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ LIMIT = 25 * 1024 * 1024
 INDEX_TARGET = 8 * 1024 * 1024
 PDF_CHUNK = 1024 * 1024
 MARKER = ".examfusion-cloudflare-build"
-PRIVATE_ROOTS = {".github", "tools", "audits", "cloudflare", "deploy"}
+PRIVATE_ROOTS = {".github", "tools", "audits", "cloudflare", "deploy", "functions"}
 PRIVATE_FILES = {"AGENTS.md", "README.md", "CLOUDFLARE_SETUP.md", "CNAME", ".gitignore", ".nojekyll"}
 
 
@@ -490,9 +490,9 @@ def build(output):
     if too_large or len(files) > 20000:
         raise ValueError(f"Pages Free limits exceeded: {len(files)} files; oversized={too_large}")
     if (output / "functions").exists() or (output / "_worker.js").exists():
-        raise ValueError("This deployment must remain entirely static")
+        raise ValueError("Function source must stay outside the static asset output")
     print(f"Pages build ready: {len(files)} files; largest {max(p.stat().st_size for p in files)/1024/1024:.2f} MiB")
-    print(f"Prepared {len(indexes)} search indexes and {len(pdfs)} byte-identical PDFs; no Functions")
+    print(f"Prepared {len(indexes)} search indexes and {len(pdfs)} byte-identical PDFs")
 
 
 def main():

@@ -398,7 +398,7 @@
         </button>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        Get a free API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-medium hover:underline">Google AI Studio</a>. Your key stays in your browser's local storage and is only sent directly to Google's Gemini API.
+        Enter a personal key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-medium hover:underline">Google AI Studio</a> or use ExamFusion's shared Gemini access when available. A personal key is stored in this browser and sent directly to Google's Gemini API.
       </p>
       <div class="space-y-3">
         <div>
@@ -697,6 +697,11 @@
         return 'gemini-3.5-flash-lite';
       }
 
+      const sharedGeminiEndpoint = '/api/questionvault/gemini';
+      const sharedGeminiStatus = fetch(sharedGeminiEndpoint, {
+        method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout?.(5000)
+      }).then(response => response.status === 204).catch(() => false);
+
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -707,8 +712,12 @@
 
       function updateApiStatus() {
         const dot = document.getElementById('apiStatusDot');
-        const hasKey = Boolean(getApiKey().trim());
-        dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+        sharedGeminiStatus.then(shared => {
+          const hasPersonalKey = Boolean(getApiKey().trim());
+          dot.className = hasPersonalKey || shared ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+          document.getElementById('apiSettingsBtn').title = hasPersonalKey ? 'Using your Gemini key' :
+            shared ? 'Using ExamFusion Gemini' : 'Add a key for Gemini access';
+        });
       }
 
       function renderSidebar() {
@@ -901,7 +910,7 @@ ${practiceExtraction}`;
           return;
         }
         classifying = true;
-        const apiKey = getApiKey().trim();
+        const canUseGemini = Boolean(getApiKey().trim()) || await sharedGeminiStatus;
         const banner = el('processingBanner');
         const status = el('processingText');
         banner.classList.remove('hidden');
@@ -913,7 +922,7 @@ ${practiceExtraction}`;
           let image;
           try { image = await compressImageFile(file); }
           catch { unreadable++; continue; }
-          if (apiKey) {
+          if (canUseGemini) {
             try {
               const meta = await classifyWithGemini(image);
               const subject = Object.hasOwn(syllabus, meta.subject) ? meta.subject : Object.keys(syllabus)[0];
@@ -1088,8 +1097,10 @@ ${practiceExtraction}`;
 
       async function geminiRequest(parts, task) {
         const key = getApiKey().trim();
-        if (!key) throw new Error('Add a Gemini API key in Settings.');
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent`;
+        if (!key && !await sharedGeminiStatus) throw new Error('Add a Gemini API key in Settings.');
+        const endpoint = key ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModel())}:generateContent` : sharedGeminiEndpoint;
+        const headers = { 'Content-Type': 'application/json' };
+        if (key) headers['x-goog-api-key'] = key;
         const schema = geminiSchemas[task];
         const body = {
           contents: [{ parts }],
@@ -1109,7 +1120,7 @@ ${practiceExtraction}`;
           try {
             response = await fetch(endpoint, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+              headers,
               body: JSON.stringify(body),
               signal
             });
@@ -1117,7 +1128,7 @@ ${practiceExtraction}`;
             throw new Error(signal.aborted ? 'Gemini timed out. Try again.' : 'Could not connect to Gemini. Try again.');
           }
           if (!response.ok) {
-            const messages = { 400: 'Gemini rejected the request.', 401: 'Check your Gemini API key.', 403: 'Check your Gemini API key and access.', 429: 'Gemini quota is temporarily unavailable. Try again later.' };
+            const messages = { 400: 'Gemini rejected the request.', 401: 'Check your Gemini API key.', 403: 'Check your Gemini API key and access.', 413: 'Try extracting fewer images at once.', 429: 'Gemini quota is temporarily unavailable. Try again later.' };
             throw new Error(messages[response.status] || 'Gemini is temporarily unavailable. Try again.');
           }
           const envelope = await response.json().catch(() => null);

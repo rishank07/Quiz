@@ -1,5 +1,5 @@
 // Shared search recovery and cache refresh across browsers and device layouts.
-const CACHE_VERSION = "efp-pwa-20261210studyback1";
+const CACHE_VERSION = "efp-pwa-20261210studymode1";
 // The static Pages build enables direct extensionless network requests.
 const PAGES_ROUTES = false;
 const QUIZ_SCORE_REVISION = "20261113pyqrefresh1";
@@ -38,6 +38,9 @@ const APP_SHELL = [
   "/ca-explanations.css?v=20261031full1",
   "/",
   "/index.html",
+  "/audiobooks/",
+  "/questionvault/",
+  "/questionvault/utilities.css",
   "/offline.html",
   "/Editorial/",
   "/Editorial/links.json",
