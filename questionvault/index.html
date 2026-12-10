@@ -133,6 +133,7 @@
     .qv-edit-practice { border-top: 1px solid var(--qv-border); padding-top: .6rem; }
     .qv-edit-practice label { margin-top: .6rem; }
     .qv-edit-practice summary, .qv-gallery-notes summary, .qv-history-card summary { cursor: pointer; }
+    .qv-backup-text { display: block; width: 100%; margin: .35rem 0 .6rem; padding: .55rem; border: 1px solid var(--qv-border); border-radius: .55rem; font: .85rem monospace; }
     .qv-toast { z-index: 80; }
     @media (max-width: 30rem) {
       .qv-fields { grid-template-columns: minmax(0, 1fr); }
@@ -196,6 +197,7 @@
     <div class="qv-home-intro">
       <h2>What are you studying today?</h2>
       <p>Reattempt saved questions and track your mock scores by exam.</p>
+      <p><button type="button" class="qv-btn" id="backupCodeHome">Backup &amp; Restore Code</button></p>
       <p><a class="qv-btn" href="https://questionvault-one.vercel.app/" target="_blank" rel="noopener noreferrer">Export backup from previous site</a></p>
     </div>
     <div class="qv-home-grid">
@@ -547,20 +549,34 @@
 
   <dialog id="backupDialog" class="qv-dialog qv-form" aria-labelledby="backupTitle">
     <div class="qv-heading">
-      <h2 id="backupTitle">Export backup</h2>
+      <h2 id="backupTitle">Backup &amp; Restore</h2>
       <button type="button" id="backupClose" class="qv-btn">Close</button>
     </div>
-    <p id="backupWarning" class="qv-error" hidden>Mock storage is unavailable. This backup contains questions only.</p>
-    <p id="backupStatus" role="status" class="text-sm text-slate-600"></p>
     <div class="qv-mode">
-      <button type="button" id="backupSave" class="qv-btn qv-primary" hidden>Save to device</button>
-      <a id="backupDownload" class="qv-btn" download>Download JSON</a>
+      <button type="button" id="backupCreate" class="qv-btn qv-primary">Create Backup Code</button>
+      <button type="button" id="backupPaste" class="qv-btn">Paste Backup Code</button>
+    </div>
+    <p id="backupStatus" role="status" class="text-sm text-slate-600"></p>
+    <div id="backupOutput" hidden>
+      <label for="backupCode">Backup code <span id="backupPartNumber"></span></label>
+      <textarea id="backupCode" rows="3" class="qv-backup-text" readonly wrap="off" spellcheck="false"></textarea>
+      <div class="qv-mode">
+        <button type="button" id="backupCopy" class="qv-btn qv-primary">Copy Code</button>
+        <button type="button" id="backupPreviousPart" class="qv-btn" hidden>Previous</button>
+        <button type="button" id="backupNextPart" class="qv-btn" hidden>Next</button>
+      </div>
+    </div>
+    <div id="backupInput" hidden>
+      <label for="restoreCode">Paste your QuestionVault backup code or one numbered part</label>
+      <textarea id="restoreCode" rows="3" class="qv-backup-text" wrap="off" spellcheck="false" autocapitalize="off"></textarea>
+      <button type="button" id="applyBackupCode" class="qv-btn qv-primary">Restore Code</button>
     </div>
   </dialog>
 
   <!-- Toast Container -->
   <div id="toast" role="status" class="qv-toast fixed bottom-5 right-5 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
 
+  <script src="/backup-code.js"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'questionvault_items_v1';
@@ -1684,14 +1700,17 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         return '';
       }
 
-      async function importMocks(records) {
-        const entries = records.map(value => {
+      function normalizeMockBackup(records) {
+        return records.map(value => {
           if (!value || typeof value !== 'object') throw new Error('Invalid mock record in backup.');
           const record = normalizeMock(value);
           const error = validateMock(record);
           if (!cleanText(value.id) || error) throw new Error(error || 'A mock backup is missing an ID.');
           return { ...record, id: value.id, screenshots: Array.isArray(value.screenshots) ? value.screenshots.filter(vaultImage) : [] };
         });
+      }
+
+      async function importMocks(entries) {
         await mockTransaction('readwrite', store => { entries.forEach(entry => store.put(entry)); });
         await refreshMocks();
         return entries.length;
@@ -2289,46 +2308,65 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         showToast('Sample questions cleared.');
       });
 
-      // Export / Import Backup
+      // File backup in browsers, portable backup codes in the Android app.
       const exportButton = el('exportBtn');
-      const backupDownload = el('backupDownload');
-      const backupSave = el('backupSave');
+      const backupCreate = el('backupCreate');
+      const backupPaste = el('backupPaste');
       const backupStatus = el('backupStatus');
-      let backupFile;
+      const backupOutput = el('backupOutput');
+      const backupInput = el('backupInput');
+      const backupCode = el('backupCode');
+      const restoreCode = el('restoreCode');
+      const applyBackupCode = el('applyBackupCode');
+      const previousPart = el('backupPreviousPart');
+      const nextPart = el('backupNextPart');
+      const android = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+      // Keep each copy well below Android's clipboard transaction budget.
+      const partSize = 100_000;
+      let backupSession;
 
-      function releaseDownloadUrl(url) {
-        // Let the browser take ownership of the Blob before releasing its URL.
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      if (android) exportButton.title = 'Backup & Restore Code';
+
+      async function collectBackup() {
+        const mockResults = await readMocks().catch(() => undefined);
+        return { syllabus, questions, mockResults, exportedAt: new Date().toISOString() };
       }
 
+      function openCodeDialog() {
+        backupSession = { parts: [], index: 0 };
+        backupCode.value = restoreCode.value = backupStatus.textContent = '';
+        backupCreate.disabled = backupPaste.disabled = applyBackupCode.disabled = false;
+        backupOutput.hidden = backupInput.hidden = true;
+        backupDialog.showModal();
+      }
+
+      el('backupCodeHome').addEventListener('click', openCodeDialog);
+      el('backupClose').addEventListener('click', () => backupDialog.close());
+      backupDialog.addEventListener('close', () => {
+        backupSession = null;
+        backupCode.value = restoreCode.value = '';
+      });
+
       exportButton.addEventListener('click', async () => {
+        if (android) {
+          openCodeDialog();
+          return;
+        }
         exportButton.disabled = true;
         try {
-          const mockResults = await readMocks().catch(() => undefined);
-          const exportedAt = new Date().toISOString();
-          const payload = JSON.stringify({ syllabus, questions, mockResults, exportedAt }, null, 2);
-          const file = new File([payload], 'questionvault_backup_' + exportedAt.slice(0, 10) + '.json', { type: 'application/json' });
-          const onAndroid = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
-          const link = onAndroid ? backupDownload : document.createElement('a');
-          link.href = URL.createObjectURL(file);
-          link.download = file.name;
-
-          if (onAndroid) {
-            // The next tap gives the picker or download a fresh user gesture.
-            backupFile = file;
-            el('backupWarning').hidden = mockResults !== undefined;
-            backupSave.hidden = typeof window.showSaveFilePicker !== 'function';
-            backupStatus.textContent = backupSave.hidden ? 'Tap Download JSON to save the backup.' : 'Choose where to save your JSON backup.';
-            backupDialog.showModal();
-          } else {
-            document.body.append(link);
-            try { link.click(); }
-            finally {
-              link.remove();
-              releaseDownloadUrl(link.href);
-            }
-            showToast(mockResults === undefined ? 'Mock storage unavailable. Questions-only download started.' : 'Backup download started.');
+          const payload = await collectBackup();
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'questionvault_backup_' + payload.exportedAt.slice(0, 10) + '.json';
+          document.body.append(link);
+          try { link.click(); }
+          finally {
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60_000);
           }
+          showToast(payload.mockResults === undefined ? 'Mock storage unavailable. Questions-only download started.' : 'Backup download started.');
         } catch {
           showToast('Could not prepare the backup. Try exporting again.');
         } finally {
@@ -2336,76 +2374,154 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         }
       });
 
-      el('backupClose').addEventListener('click', () => backupDialog.close());
-      backupDialog.addEventListener('close', () => {
-        const url = backupDownload.getAttribute('href');
-        if (url) releaseDownloadUrl(url);
-        backupDownload.removeAttribute('href');
-        backupFile = null;
-      });
-      backupDownload.addEventListener('click', () => {
-        backupStatus.textContent = 'Download requested. Check your Downloads folder.';
-      });
+      function renderBackupPart() {
+        const { parts, index, questionsOnly } = backupSession;
+        const multipart = parts.length > 1;
+        backupCode.value = parts[index];
+        el('backupPartNumber').textContent = multipart ? 'Part ' + (index + 1) + ' of ' + parts.length : '';
+        previousPart.hidden = nextPart.hidden = !multipart;
+        previousPart.disabled = index === 0;
+        nextPart.disabled = index === parts.length - 1;
+        backupStatus.textContent = [
+          multipart ? 'Keep every numbered part. Paste each part separately when restoring.' : 'Copy the full code and keep it private.',
+          questionsOnly ? 'Mock storage unavailable. This backup contains questions only.' : ''
+        ].filter(Boolean).join(' ');
+      }
 
-      backupSave.addEventListener('click', async () => {
-        const file = backupFile;
-        if (!file) return;
-        backupSave.disabled = true;
-        let writer;
+      backupCreate.addEventListener('click', async () => {
+        const session = backupSession;
+        backupCreate.disabled = backupPaste.disabled = true;
+        backupOutput.hidden = backupInput.hidden = true;
+        backupStatus.textContent = 'Creating backup code…';
         try {
-          const target = await window.showSaveFilePicker({
-            suggestedName: file.name,
-            startIn: 'downloads',
-            types: [{ description: 'JSON backup', accept: { 'application/json': ['.json'] } }]
-          });
-          writer = await target.createWritable();
-          await writer.write(file);
-          await writer.close();
-          if (backupFile === file) backupStatus.textContent = 'Backup saved to your device.';
-        } catch (error) {
-          if (writer) await writer.abort().catch(() => {});
-          if (backupFile === file && error.name !== 'AbortError') {
-            backupStatus.textContent = 'Could not save the backup. Try Download JSON.';
-          }
+          const payload = await collectBackup();
+          const code = await window.EFPBackupCode.encode(payload);
+          if (backupSession !== session || !backupDialog.open) return;
+          const count = Math.ceil(code.length / partSize);
+          const id = count > 1 ? crypto.randomUUID() : '';
+          session.parts = count > 1
+            ? Array.from({ length: count }, (_, index) => ['QVP1', id, index + 1, count, code.slice(index * partSize, (index + 1) * partSize)].join('.'))
+            : [code];
+          session.index = 0;
+          session.questionsOnly = payload.mockResults === undefined;
+          backupOutput.hidden = false;
+          renderBackupPart();
+        } catch {
+          if (backupSession === session) backupStatus.textContent = 'Could not create the backup code. Try again.';
         } finally {
-          backupSave.disabled = false;
+          if (backupSession === session) backupCreate.disabled = backupPaste.disabled = false;
         }
       });
 
-      document.getElementById('importInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
+      previousPart.addEventListener('click', () => { backupSession.index--; renderBackupPart(); });
+      nextPart.addEventListener('click', () => { backupSession.index++; renderBackupPart(); });
+      el('backupCopy').addEventListener('click', async () => {
+        const session = backupSession;
+        try {
+          await window.EFPBackupCode.copy(backupCode);
+          if (backupSession === session && !backupOutput.hidden) {
+            backupStatus.textContent = session.parts.length === 1 ? 'Backup code copied.' : 'Part ' + (session.index + 1) + ' copied. Keep all the parts.';
+          }
+        } catch (error) {
+          if (backupSession === session) backupStatus.textContent = error.message;
+        }
+      });
+
+      backupPaste.addEventListener('click', () => {
+        backupOutput.hidden = true;
+        backupInput.hidden = false;
+        backupStatus.textContent = 'Paste the full code or a numbered part, then tap Restore Code.';
+        restoreCode.focus();
+      });
+
+      function collectCodePart(input) {
+        if (!input.startsWith('QVP1.')) return input;
+        const match = input.match(/^QVP1\.([a-f0-9-]{36})\.(\d+)\.(\d+)\.([A-Za-z0-9_.-]+)$/);
+        if (!match) throw new Error('This backup part is incomplete. Copy the full part again.');
+        const [, id, number, total, chunk] = match;
+        const index = Number(number);
+        const count = Number(total);
+        if (!Number.isSafeInteger(count) || count < 2 || !Number.isSafeInteger(index) || index < 1 || index > count ||
+            chunk.length > partSize || (index < count && chunk.length !== partSize)) {
+          throw new Error('This backup part is incomplete. Copy the full part again.');
+        }
+        const pending = backupSession.pending ??= { id, count, parts: new Map() };
+        if (pending.id !== id || pending.count !== count) throw new Error('This part belongs to another backup. Reopen Backup & Restore to start over.');
+        pending.parts.set(index, chunk);
+        if (pending.parts.size < count) {
+          backupStatus.textContent = pending.parts.size + ' of ' + count + ' parts added. Paste another part.';
+          return null;
+        }
+        return Array.from({ length: count }, (_, position) => pending.parts.get(position + 1)).join('');
+      }
+
+      async function restoreVaultBackup(parsed, merge = false) {
+        if (!Array.isArray(parsed?.questions)) throw new Error('This is not a QuestionVault backup.');
+        if (!parsed.questions.every(item => item && typeof item === 'object' &&
+          typeof item.id === 'string' && typeof item.subject === 'string' && typeof item.chapter === 'string')) {
+          throw new Error('Invalid question record in backup.');
+        }
+        if (parsed.syllabus && (typeof parsed.syllabus !== 'object' || Array.isArray(parsed.syllabus) ||
+            !Object.values(parsed.syllabus).every(chapters => Array.isArray(chapters) && chapters.every(chapter => typeof chapter === 'string')))) {
+          throw new Error('Invalid chapter list in backup.');
+        }
+        const nextQuestions = merge
+          ? [...new Map([...questions, ...parsed.questions].map(item => [item.id, item])).values()]
+          : parsed.questions;
+        const incomingMocks = Array.isArray(parsed.mockResults) ? parsed.mockResults : [];
+        // Validate a pasted backup before writing any of its data.
+        const normalizedMocks = merge ? normalizeMockBackup(incomingMocks) : null;
+        let nextSyllabus = parsed.syllabus;
+        if (merge && nextSyllabus) {
+          nextSyllabus = { ...syllabus, ...Object.fromEntries(Object.entries(nextSyllabus).map(([subject, chapters]) =>
+            [subject, [...new Set([...(Object.hasOwn(syllabus, subject) ? syllabus[subject] : []), ...chapters])]])) };
+        }
+        if (nextSyllabus && saveJSON(SYLLABUS_KEY, nextSyllabus)) {
+          syllabus = nextSyllabus;
+          expandedSubjects = new Set(Object.keys(syllabus));
+        }
+        if (!persistQuestions(nextQuestions)) return 'Storage is full. Questions could not be restored.';
+        let restoredMocks = 0;
+        if (incomingMocks.length) {
+          try { restoredMocks = await importMocks(normalizedMocks ?? normalizeMockBackup(incomingMocks)); }
+          catch { return 'Questions imported. Mock results could not be restored.'; }
+        }
+        return 'Imported ' + (merge ? parsed.questions.length : questions.length) + ' questions and ' + restoredMocks + ' mock results.';
+      }
+
+      applyBackupCode.addEventListener('click', async () => {
+        const session = backupSession;
+        applyBackupCode.disabled = backupCreate.disabled = backupPaste.disabled = true;
+        try {
+          const code = collectCodePart(restoreCode.value.trim());
+          if (code === null) { restoreCode.value = ''; return; }
+          const parsed = await window.EFPBackupCode.decode(code);
+          if (backupSession !== session || !backupDialog.open) return;
+          const result = await restoreVaultBackup(parsed, true);
+          if (backupSession !== session) return;
+          backupStatus.textContent = result;
+          session.pending = null;
+          if (result.startsWith('Imported ')) restoreCode.value = '';
+        } catch (error) {
+          if (backupSession === session) backupStatus.textContent = error instanceof SyntaxError
+            ? 'This code is incomplete or invalid. Copy the full backup code again.' : error.message;
+        } finally {
+          if (backupSession === session) applyBackupCode.disabled = backupCreate.disabled = backupPaste.disabled = false;
+        }
+      });
+
+      el('importInput').addEventListener('change', event => {
+        const file = event.target.files[0];
         if (!file) return;
+        event.target.value = '';
         const reader = new FileReader();
         reader.onload = async () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (!Array.isArray(parsed?.questions)) throw new Error('Invalid backup JSON file.');
-            if (!parsed.questions.every(item => item && typeof item === 'object' &&
-              typeof item.id === 'string' && typeof item.subject === 'string' && typeof item.chapter === 'string')) {
-              throw new Error('Invalid question record in backup.');
-            }
-            if (parsed.syllabus && (typeof parsed.syllabus !== 'object' || Array.isArray(parsed.syllabus) ||
-              !Object.values(parsed.syllabus).every(chapters => Array.isArray(chapters) && chapters.every(chapter => typeof chapter === 'string')))) {
-              throw new Error('Invalid chapter list in backup.');
-            }
-            if (parsed.syllabus && saveJSON(SYLLABUS_KEY, parsed.syllabus)) {
-              syllabus = parsed.syllabus;
-              expandedSubjects = new Set(Object.keys(syllabus));
-            }
-            if (!persistQuestions(parsed.questions)) return;
-            let restoredMocks = 0;
-            if (Array.isArray(parsed.mockResults)) {
-              try { restoredMocks = await importMocks(parsed.mockResults); }
-              catch { showToast('Questions imported. Mock results could not be restored.'); return; }
-            }
-            showToast('Imported ' + questions.length + ' questions and ' + restoredMocks + ' mock results.');
-          } catch (error) {
-            showToast(error.message || 'Invalid backup JSON file.');
-          }
+          try { showToast(await restoreVaultBackup(JSON.parse(reader.result))); }
+          catch (error) { showToast(error.message || 'Invalid backup JSON file.'); }
         };
         reader.readAsText(file);
-        e.target.value = '';
       });
+
 
       // Init
       updateApiStatus();

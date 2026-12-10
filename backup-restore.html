@@ -386,6 +386,7 @@
     <button class="undo-btn" type="button" id="undoBtn">Undo (30s)</button>
   </div>
 
+  <script src="/backup-code.js"></script>
   <script>
     (function () {
       "use strict";
@@ -729,65 +730,8 @@
         dangerBackupBtn.textContent = "⬇️ Create Backup Code First";
       }
 
-      function bytesToBase64(bytes) {
-        var binary = "";
-        for (var i = 0; i < bytes.length; i += 32768) {
-          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
-        }
-        return btoa(binary);
-      }
-
-      function base64ToBytes(value) {
-        var binary = atob(value);
-        var bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return bytes;
-      }
-
-      function utf8ToBase64(value) {
-        if (typeof TextEncoder === "function") return bytesToBase64(new TextEncoder().encode(value));
-        return btoa(unescape(encodeURIComponent(value)));
-      }
-
-      function base64ToUtf8(value) {
-        var bytes = base64ToBytes(value);
-        if (typeof TextDecoder === "function") return new TextDecoder().decode(bytes);
-        var binary = "";
-        for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-        return decodeURIComponent(escape(binary));
-      }
-
-      async function encodeBackupCode(payload) {
-        var text = JSON.stringify(payload);
-        if (typeof CompressionStream === "function" && typeof TextEncoder === "function") {
-          try {
-            var stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream("gzip"));
-            var compressed = new Uint8Array(await new Response(stream).arrayBuffer());
-            return "EFP2." + bytesToBase64(compressed).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-          } catch (e) {
-            // Fall back to the original portable code below.
-          }
-        }
-        return "EFP1." + utf8ToBase64(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-      }
-
-      async function decodeBackupText(value) {
-        var input = String(value || "").trim();
-        if (!input) throw new Error("Paste the complete Backup Code first.");
-        var compressedMatch = input.match(/EFP2\.([A-Za-z0-9_-]+)/);
-        if (compressedMatch) {
-          if (typeof DecompressionStream !== "function") throw new Error("This compressed backup needs a newer Chrome, Edge, or Android app version.");
-          var compressedValue = compressedMatch[1].replace(/-/g, "+").replace(/_/g, "/");
-          while (compressedValue.length % 4) compressedValue += "=";
-          var stream = new Blob([base64ToBytes(compressedValue)]).stream().pipeThrough(new DecompressionStream("gzip"));
-          return JSON.parse(await new Response(stream).text());
-        }
-        var legacyMatch = input.match(/EFP1\.([A-Za-z0-9_-]+)/);
-        if (!legacyMatch) return JSON.parse(input);
-        var encoded = legacyMatch[1].replace(/-/g, "+").replace(/_/g, "/");
-        while (encoded.length % 4) encoded += "=";
-        return JSON.parse(base64ToUtf8(encoded));
-      }
+      var encodeBackupCode = window.EFPBackupCode.encode;
+      var decodeBackupText = window.EFPBackupCode.decode;
 
       function backupCodeMessage(code) {
         return "ExamFusion Prep Backup Code\n\nKeep this complete code unchanged. Do not split or edit it. To restore, paste the full code on the Backup & Restore page:\n\n" + code;
@@ -810,20 +754,8 @@
         return lastBackupCode;
       }
 
-      async function copyText(value) {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          try {
-            await navigator.clipboard.writeText(value);
-            return true;
-          } catch (e) {
-            // Try the visible textarea fallback below.
-          }
-        }
-        backupCodeText.focus();
-        backupCodeText.select();
-        backupCodeText.setSelectionRange(0, backupCodeText.value.length);
-        if (typeof document.execCommand === "function" && document.execCommand("copy")) return true;
-        throw new Error("Copy is unavailable. Long-press the Backup Code and copy it manually.");
+      function copyText() {
+        return window.EFPBackupCode.copy(backupCodeText);
       }
 
       async function shareCode(value) {
@@ -857,7 +789,7 @@
           var code = await encodeBackupCode(payload);
           revealBackupCode(code);
           try {
-            await copyText(code);
+            await copyText();
             return { method: "code-copy", fileName: "Android Backup Code" };
           } catch (appCopyError) {
             return { method: "code-ready", fileName: "Android Backup Code" };
@@ -1216,7 +1148,7 @@
         clearStatus(backupStatus);
         copyBackupCodeBtn.disabled = true;
         try {
-          await copyText(lastBackupCode);
+          await copyText();
           showStatus(backupStatus, "good", "Backup Code copied. Keep the full code unchanged; for a long code, prefer a text file, email draft, or document.");
         } catch (e) {
           showStatus(backupStatus, "warn", e && e.message ? e.message : "Long-press the Backup Code and copy it manually.");

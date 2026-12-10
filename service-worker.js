@@ -68,6 +68,7 @@ const APP_SHELL = [
   "/privacy-policy.html",
   "/support.html",
   "/backup-restore.html",
+  "/backup-code.js",
   "/all-bookmarks.html",
   "/music.html",
   "/radio-launch.js",
