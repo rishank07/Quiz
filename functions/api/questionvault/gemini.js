@@ -98,7 +98,8 @@ export async function onRequest({ request, env }) {
   };
 
   const options = {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout?.(55_000),
+    // Keep the key on the Google API host, including on older Workers runtimes.
+    method: 'POST', redirect: 'manual', signal: AbortSignal.timeout?.(55_000),
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify(upstreamBody)
   };
