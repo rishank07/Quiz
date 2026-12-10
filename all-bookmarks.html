@@ -28,7 +28,7 @@ main{width:min(980px,calc(100% - 20px));margin:18px auto}.hero{text-align:center
 <header class="top"><a href="./index.html">← Home</a><div class="top-title"><b>All Bookmarks</b><small>सभी सेव किए हुए प्रश्न और पेज</small></div><span id="topCount" class="top-count">0</span></header>
 <main>
 <section class="hero"><h1>🔖 All Bookmarks</h1><p>Browse saved content in the same hierarchy as ExamFusion Prep.</p></section>
-<section class="stats"><div class="stat"><strong id="total">0</strong><span>TOTAL SAVED</span></div><div class="stat"><strong id="questions">0</strong><span>QUESTIONS / ENTRIES</span></div><div class="stat"><strong id="pages">0</strong><span>PDF PAGES</span></div><div class="stat"><strong id="chapters">0</strong><span>FAVOURITE CHAPTERS</span></div></section>
+<section class="stats"><div class="stat"><strong id="total">0</strong><span>TOTAL SAVED</span></div><div class="stat"><strong id="questions">0</strong><span>QUESTIONS / ENTRIES</span></div><div class="stat"><strong id="pages">0</strong><span>PDF PAGES</span></div><div class="stat"><strong id="chapters">0</strong><span>CHAPTERS / LESSONS</span></div></section>
 <label class="search"><span>⌕</span><input id="search" type="search" autocomplete="off" placeholder="Search bookmarks / बुकमार्क खोजें…"></label>
 <div id="hierNav" class="hier-nav"><button id="bookmarkBack" class="hier-back" type="button">← Back</button><span id="hierDepth" class="hier-depth"></span></div>
 <nav id="breadcrumb" class="breadcrumbs" aria-label="Bookmark folders"></nav>
@@ -36,8 +36,10 @@ main{width:min(980px,calc(100% - 20px));margin:18px auto}.hero{text-align:center
 </main>
 <script src="./Crux-Tricks/crux-manifest.js?v=20260917ecossccrux1"></script>
 <script src="./Original%20Practice/bank-migration.js?v=20261113opbanks1"></script>
+<script src="/audiobooks/library.js"></script>
 <script>
 (function(){"use strict";
+var audioBooks=window.EFPAudioBooks;
 var SHARED="efp_bookmarks",MIXED="efp_mixed_practice_bookmarks_v1",MIXED_META="efp_mixed_practice_bookmark_meta_v1",content=document.getElementById("content"),search=document.getElementById("search");
 var TOPIC_FILES={
 "appointments_2026":"Appointments_2026_Current_Affairs_Rapid_Practice.html","awards_2026":"Awards_2026_Current_Affairs_Rapid_Practice.html","bills_acts_2026":"Bills_and_Acts_2026_Current_Affairs_Rapid_Practice.html","books_authors_2026":"Books_and_Authors_2026_Current_Affairs_Rapid_Practice.html","brics_2026":"BRICS_2026_Current_Affairs_Rapid_Practice.html","census_2027":"Census_2027_Current_Affairs_Rapid_Practice.html","central_schemes_2026":"Central_Schemes_2026_Current_Affairs_Rapid_Practice.html","commonwealth_games_2026":"Commonwealth_Games_2026_Current_Affairs_Rapid_Practice.html","drdo_defence_2026":"DRDO_and_Defence_2026_Current_Affairs_Rapid_Practice.html","important_days_themes_2026":"Days_and_Themes_2026_Current_Affairs_Rapid_Practice.html","economic_survey_2025_26":"Economic_Survey_2025-26_Rapid_Practice.html","environment_2026":"Environment_2026_Current_Affairs_Rapid_Practice.html","film_awards_2026":"Film_Awards_2026_Current_Affairs_Rapid_Practice.html","first_in_india_2026":"First_in_India_2026_Current_Affairs_Rapid_Practice.html","gi_tags_2026":"GI_Tags_2026_Current_Affairs_Rapid_Practice.html","independence_day_2026":"Independence_Day_2026_Current_Affairs_Rapid_Practice.html","military_exercises_2026":"Military_Exercises_2026_Current_Affairs_Rapid_Practice.html","mou_2026":"MoU_2026_Current_Affairs_Rapid_Practice.html","science_technology_2026":"Science_and_Technology_2026_Current_Affairs_Rapid_Practice.html","state_schemes_2026":"State_Schemes_2026_Current_Affairs_Rapid_Practice.html","summits_conferences_2026":"Summits_and_Conferences_2026_Current_Affairs_Rapid_Practice.html","union_budget_2026_27":"Union_Budget_2026-27_Rapid_Practice.html"};
@@ -84,8 +86,24 @@ function mixedLegacyMeta(id){
  return{}
 }
 function mixedItems(){var a=safe(localStorage.getItem(MIXED),[]),mm=safe(localStorage.getItem(MIXED_META),{});if(!Array.isArray(a))a=[];if(!mm||typeof mm!=="object"||Array.isArray(mm))mm={};var seen={},out=[],n=0;a.forEach(function(id){id=String(id||"");if(!id||seen[id])return;seen[id]=1;n++;var md=mm[id]&&typeof mm[id]==="object"?mm[id]:mixedLegacyMeta(id);out.push({store:"mixed",key:id,group:"Random Mixed Practice",kind:"Mixed",title:md.chapter||("Saved Mixed Practice Question "+n),poolLabel:md.poolLabel||"",source:md.source||"",chapter:md.chapter||"",sectionName:md.section||"",meta:[md.poolLabel,md.source,md.chapter,md.section].filter(Boolean).join(" · ")||"Open inside Saved Questions",url:"./Original Practice/Mixed_Practice.html?saved=1"})});return out}
-function allItems(){return sharedItems().concat(rapidItems(),mixedItems())}
-function removeItem(x){if(x.store==="shared"){var b=getShared();delete b[x.key];setShared(b)}else if(x.store==="rapid"){var s=safe(localStorage.getItem(x.storageKey),{});if(s&&s.bookmarks){delete s.bookmarks[x.key];try{localStorage.setItem(x.storageKey,JSON.stringify(s))}catch(e){}}}else{var a=safe(localStorage.getItem(MIXED),[]);if(Array.isArray(a)){a=a.map(String).filter(function(v){return v!==x.key});try{localStorage.setItem(MIXED,JSON.stringify(a))}catch(e){}}var mm=safe(localStorage.getItem(MIXED_META),{});if(mm&&typeof mm==="object"&&!Array.isArray(mm)&&mm[x.key]){delete mm[x.key];try{localStorage.setItem(MIXED_META,JSON.stringify(mm))}catch(e){}}}
+function audioBookItems(){
+ var state=audioBooks.read();
+ if(!state)return [];
+ var saved=new Set(state.bookmarked);
+ return audioBooks.lessons.filter(function(lesson){return saved.has(lesson.id)}).map(function(lesson){
+  var subject=audioBooks.subjects.find(function(item){return item.id===lesson.subjectId});
+  return {store:"audiobooks",key:lesson.id,group:"AudioBooks",kind:"AudioBooks Lesson",title:lesson.title,subject:subject.name,
+   meta:subject.name+" · "+lesson.part,url:"./audiobooks/#lesson/"+encodeURIComponent(lesson.id)+"/read"};
+ })
+}
+function allItems(){return sharedItems().concat(rapidItems(),mixedItems(),audioBookItems())}
+function removeItem(x){if(x.store==="audiobooks"){
+ var audioState=audioBooks.read();
+ if(audioState){
+  audioState.bookmarked=audioState.bookmarked.filter(function(id){return id!==x.key});
+  try{audioBooks.write(audioState)}catch(e){}
+ }
+}else if(x.store==="shared"){var b=getShared();delete b[x.key];setShared(b)}else if(x.store==="rapid"){var s=safe(localStorage.getItem(x.storageKey),{});if(s&&s.bookmarks){delete s.bookmarks[x.key];try{localStorage.setItem(x.storageKey,JSON.stringify(s))}catch(e){}}}else{var a=safe(localStorage.getItem(MIXED),[]);if(Array.isArray(a)){a=a.map(String).filter(function(v){return v!==x.key});try{localStorage.setItem(MIXED,JSON.stringify(a))}catch(e){}}var mm=safe(localStorage.getItem(MIXED_META),{});if(mm&&typeof mm==="object"&&!Array.isArray(mm)&&mm[x.key]){delete mm[x.key];try{localStorage.setItem(MIXED_META,JSON.stringify(mm))}catch(e){}}}
  var remaining=prepare(allItems()),trail=currentTrail.slice();
  while(trail.length&&!remaining.some(function(item){return startsWithTrail(item,trail)}))trail.pop();
  if(trail.length<currentTrail.length&&isBookmarkState(history.state)){
@@ -93,7 +111,7 @@ function removeItem(x){if(x.store==="shared"){var b=getShared();delete b[x.key];
  }
  currentTrail=trail;render()
 }
-var HOME_ROOTS=["Original Practice","Current Affairs","Crux & Tricks","GhatnaChakra Purvalokan","Lucent's Objective","Pinnacle SSC/Railway GS","Blackbook","Bihar Special"];
+var HOME_ROOTS=["Original Practice","Current Affairs","AudioBooks","Crux & Tricks","GhatnaChakra Purvalokan","Lucent's Objective","Pinnacle SSC/Railway GS","Blackbook","Bihar Special"];
 var ROOT_PATHS={
  "/Original Practice/index.html":"Original Practice",
  "/Current Affairs/Topic Names.html":"Current Affairs",
@@ -220,6 +238,7 @@ function blackbookTrail(path,title){
 function hierarchyForItem(x){
  var trail=[],p=pathFromUrl(x.url);
  if(x.store==="mixed")trail=["Original Practice","Random Mixed Practice",x.poolLabel||"",x.source&&x.source!==x.poolLabel?x.source:"",x.chapter||"",x.sectionName||""];
+ else if(x.store==="audiobooks")trail=["AudioBooks",x.subject];
  else if(x.group==="Original Practice")trail=["Original Practice",x.subject||"",x.chapter||x.title||"",x.section?"Section "+x.section:""];
  else if(x.group==="Crux & Tricks")trail=x.breadcrumb?x.breadcrumb.split(" / ").concat([x.title||""]):["Crux & Tricks",x.source||"",x.subject||"",x.branch||"",x.title||""];
  else if(x.store==="rapid"||x.group==="Current Affairs · Rapid Practice"){trail=currentAffairsTrail(x.url,x.title);if(x.section)trail.push("Section "+x.section)}
@@ -241,7 +260,7 @@ function hierarchyForItem(x){
 function prepare(items){items.forEach(function(x){x.hierarchy=hierarchyForItem(x)});return items}
 function startsWithTrail(x,trail){if(!x.hierarchy||x.hierarchy.length<trail.length)return false;for(var i=0;i<trail.length;i++)if(x.hierarchy[i]!==trail[i])return false;return true}
 function natural(a,b){try{return a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"})}catch(e){return a.localeCompare(b)}}
-function stats(items){var p=0,c=0;items.forEach(function(x){if(x.page)p++;else if(x.kind==="Favourite Chapter")c++});document.getElementById("total").textContent=items.length;document.getElementById("questions").textContent=Math.max(0,items.length-p-c);document.getElementById("pages").textContent=p;document.getElementById("chapters").textContent=c;document.getElementById("topCount").textContent=items.length}
+function stats(items){var p=0,c=0;items.forEach(function(x){if(x.page)p++;else if(x.kind==="Favourite Chapter"||x.store==="audiobooks")c++});document.getElementById("total").textContent=items.length;document.getElementById("questions").textContent=Math.max(0,items.length-p-c);document.getElementById("pages").textContent=p;document.getElementById("chapters").textContent=c;document.getElementById("topCount").textContent=items.length}
 function folderCard(name,count,rootMode){
  var b=document.createElement("button");b.type="button";b.className="folder-card"+(count?"":" zero");b.disabled=!count;
  b.innerHTML="<span class=\"folder-icon\">📁</span><span class=\"folder-copy\"><span class=\"folder-name\">"+esc(name)+"</span><span class=\"folder-note\">"+(count?esc(count+" saved bookmark"+(count===1?"":"s")):"No bookmarks saved")+"</span></span><span class=\"folder-count\">"+count+"</span><span class=\"folder-arrow\">›</span>";

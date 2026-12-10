@@ -39,6 +39,7 @@ const APP_SHELL = [
   "/",
   "/index.html",
   "/audiobooks/",
+  "/audiobooks/library.js",
   "/questionvault/",
   "/questionvault/utilities.css",
   "/offline.html",

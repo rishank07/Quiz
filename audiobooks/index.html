@@ -81,7 +81,6 @@ button,.btn,.text-link,.folder-link,.brand,.language-control,.segment,.spread,.a
 .exam-list b { margin-inline: .24rem; color: var(--quiet); }
 .progress-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .55rem; margin: -.5rem 0 1rem; }
 .progress-tools .text-link { font-size: .8rem; }
-.progress-tools [role="status"] { color: var(--muted); font-size: .8rem; }
 .bar-actions { margin-left: auto; display: flex; align-items: center; gap: .65rem; }
 .folder-link { gap: .5rem; padding: .45rem .7rem; min-height: 44px; border-radius: .6rem; color: var(--muted); font-size: .875rem; font-weight: 600; }
 .folder-link .ic:last-child { width: .8rem; height: .8rem; }
@@ -248,10 +247,10 @@ select option,select optgroup { background: var(--surface); color: var(--ink); }
 .study-layout[data-view="read"] .outline .part-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); max-height: none; }
 body[data-reading="true"] .studio { padding-bottom: calc(var(--dock-height, 58px) + 1rem + env(safe-area-inset-bottom)); }
 @media (max-width: 1199px) {
-  html:has(body[data-reading="true"]) #efp-app-back-button,
-  html:has(body[data-reading="true"]) #efp-home-button { bottom: calc(var(--dock-height, 58px) + 10px) !important; }
-  html:has(body[data-reading="true"] #driveAudioBox:not([hidden])) #efp-app-back-button,
-  html:has(body[data-reading="true"] #driveAudioBox:not([hidden])) #efp-home-button { bottom: calc(var(--dock-height, 58px) + 176px) !important; }
+  html:has(body[data-reading="true"]:not(.focus-reader)) #efp-app-back-button,
+  html:has(body[data-reading="true"]:not(.focus-reader)) #efp-home-button { bottom: calc(var(--dock-height, 58px) + 10px) !important; }
+  html:has(body[data-reading="true"]:not(.focus-reader) #driveAudioBox:not([hidden])) #efp-app-back-button,
+  html:has(body[data-reading="true"]:not(.focus-reader) #driveAudioBox:not([hidden])) #efp-home-button { bottom: calc(var(--dock-height, 58px) + 176px) !important; }
 }
 .listening-title { display: none; }
 [data-view="listen"] .audio-content { padding: clamp(1rem,2.2vw,1.65rem); }
@@ -273,6 +272,17 @@ dialog .note-status { font-size: .8rem; margin-bottom: 0; }
 body.focus-reader { overflow: hidden; }
 .focus-reader .pdf-panel { position: fixed; inset: 0 0 var(--dock-height,76px) 0; z-index: 6; border: 0; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .focus-reader .pdf-canvas { flex: 1 1 0; min-height: 0; height: auto; }
+@media (max-width: 1199px) {
+  .focus-reader .pdf-toolbar { min-height: 56px; padding: 6px 58px; flex-wrap: nowrap; justify-content: center; }
+  html:has(body.focus-reader) #efp-app-back-button,
+  html:has(body.focus-reader) #efp-home-button {
+    top: calc(env(safe-area-inset-top) + 6px) !important;
+    bottom: auto !important;
+  }
+}
+@media (max-width: 520px) {
+  .focus-reader .reader-label { display: none; }
+}
 @media (max-width: 1050px) {
   .library-layout { grid-template-columns: 205px minmax(0,1fr); gap: 1.5rem; }
   .row-actions .btn { padding-inline: .5rem; }
@@ -410,11 +420,8 @@ body.focus-reader { overflow: hidden; }
         </div>
       </aside>
       <section class="catalog" aria-labelledby="libraryTitle">
-        <div class="progress-tools" aria-label="AudioBooks progress tools">
+        <div class="progress-tools">
           <a class="text-link" href="/">ExamFusion Prep Home</a>
-          <button type="button" class="text-link" id="importAudioProgress">Import progress</button>
-          <input type="file" id="audioProgressFile" accept=".json,application/json" hidden>
-          <span id="audioProgressStatus" role="status"></span>
         </div>
         <div class="catalog-heading">
           <div><h1 id="libraryTitle">Study library</h1><p id="libraryMeta"></p></div>
@@ -546,601 +553,10 @@ body.focus-reader { overflow: hidden; }
     <p id="notesStatus" class="note-status" role="status">Notes save on this device.</p>
   </dialog>
   <div class="sr" id="announce" aria-live="polite"></div>
+  <script src="/audiobooks/library.js"></script>
   <script>
-    const SUBJECTS = [
-      {
-        id: 'polity',
-        name: 'Indian Polity',
-        shortName: 'Polity',
-        folderId: '1e4xapSG1QMgSw5Q3yE0aEBsPPNVOZL9o',
-        icon: 'scale',
-
-
-
-
-
-      },
-      {
-        id: 'history',
-        name: 'Modern History',
-        shortName: 'History',
-        folderId: '1XGMuzWYASN9_UndrH6rdoNBF1GggyJGJ',
-        icon: 'landmark',
-
-
-
-
-
-      },
-      {
-        id: 'science',
-        name: 'Science (Biology)',
-        shortName: 'Science',
-        folderId: '1dQtPffPkYisIJASSi3e09CIOGTYl6c_Y',
-        icon: 'dna',
-
-
-
-
-
-      },
-      {
-        id: 'current-affairs',
-        name: 'Current Affairs 2026',
-        shortName: 'Current Affairs',
-        folderId: '1CezFMvoY2XGVFQQc6xCCxex1ICQFeVwU',
-        icon: 'newspaper',
-
-
-
-
-
-      },
-    ];
-
-    const LESSONS = [
-      // POLITY (4)
-      {
-        id: 'pol-01',
-        subjectId: 'polity',
-        part: 'Part 01',
-        title: 'Overview & Company Rule (1773–1858)',
-        keywords: 'regulating act 1773 pitts india 1784 charter act 1813 1833 1853 warren hastings bentinck macaulay',
-        audioId: '1u5t_ch34BcI3rii9KKWnD1zjcEoc3SBK',
-        audioSize: '15.2 MB',
-        enPdfId: '1kbchNueAMgUY-I3PdCkG-7KRmd_BWIWy',
-        enPdfSize: '87 KB',
-        hiPdfId: '1FREXE31t53LPPvNu0cuaeqJhuF_NlfWH',
-        hiPdfSize: '162 KB',
-      },
-      {
-        id: 'pol-02',
-        subjectId: 'polity',
-        part: 'Part 02',
-        title: 'Crown Rule Acts (1858–1947)',
-        keywords: 'govt of india act 1858 canning viceroy 1861 portfolio 1892 morley minto 1909 montagu chelmsford 1919 dyarchy 1935 rbi 1947 independence',
-        audioId: '1BmzraWcqCzpJYYoOaAnv4rXyD7e3rLcR',
-        audioSize: '11.3 MB',
-        enPdfId: '1U48GsCZNi1ij1CB4KYhqgSrM7TDIiYI1',
-        enPdfSize: '71 KB',
-        hiPdfId: '1uTvXskyMr1PMyA_VnFxxw_w1etsTSCfk',
-        hiPdfSize: '122 KB',
-      },
-      {
-        id: 'pol-03',
-        subjectId: 'polity',
-        part: 'Part 03',
-        title: 'Firsts, Reforms & Exam Traps',
-        keywords: 'elijah impey satyendra prasad sinha dual government dyarchy separate electorate exam traps rbi',
-        audioId: '1D7hHQbtHtsIVRnTZzF0ZaCQcIIRiLQJN',
-        audioSize: '15.9 MB',
-        enPdfId: '1wOIQYCKqqJCBbvoiYHyBk2zaYW6wqr-z',
-        enPdfSize: '68 KB',
-        hiPdfId: '1CfZ_mJ1eDJzpm9zk2biL-n24qUjb6gNs',
-        hiPdfSize: '170 KB',
-      },
-      {
-        id: 'pol-04',
-        subjectId: 'polity',
-        part: 'Part 04',
-        title: 'Quick Recall & Rapid Revision',
-        keywords: '21 q&a rapid revision important numbers company crown rule acts quick recall',
-        audioId: '1BEUYMNfaDvui0U408o9GhUWw3LhfFR23',
-        audioSize: '16.3 MB',
-        enPdfId: '1vjEou0HysyCPTAha7aY025eVgNq9NDrf',
-        enPdfSize: '55 KB',
-        hiPdfId: '1doUyKK82W38O50rdyPAPuFKOO6NGuDJN',
-        hiPdfSize: '132 KB',
-      },
-
-      // MAKING OF CONSTITUTION (3)
-      {
-        id: 'pol-ch2-01',
-        subjectId: 'polity',
-        part: 'Part 01',
-        title: 'Background & Constituent Assembly',
-        audioId: '1FQeoGdwU8S04BGaufsl1JQdYpANPc94E',
-        audioSize: '8.6 MB',
-        enPdfId: '1ZDWlDwKsrqwyhqf-bOQPK-6iNz39e7Us',
-        enPdfSize: '27 KB',
-        hiPdfId: '1bIXy7YSY_K0xr7hwmxFuesIcILhEN3Hk',
-        hiPdfSize: '40 KB',
-      },
-      {
-        id: 'pol-ch2-02',
-        subjectId: 'polity',
-        part: 'Part 02',
-        title: 'Committees, Key Dates & Interim Cabinet',
-        audioId: '1eubsWnCF7vrrb_dmsJKG-WFtyxnIXzpD',
-        audioSize: '8 MB',
-        enPdfId: '1mYbP1K8KSqEosiUkMsR4f9uXS4GcYIMP',
-        enPdfSize: '26 KB',
-        hiPdfId: '1gGFtv3IOhVtu6ne0AX5lwMjfVF42ZDLQ',
-        hiPdfSize: '40 KB',
-      },
-      {
-        id: 'pol-ch2-03',
-        subjectId: 'polity',
-        part: 'Part 03',
-        title: 'Exam Traps & Quick Recall',
-        audioId: '1D96hylP20FYVYGbslq2Ec2ddmQX0Fh-X',
-        audioSize: '15.5 MB',
-        enPdfId: '1tlyx6QXGz2DNoGeiotvSAiL_WWmv1DzP',
-        enPdfSize: '25 KB',
-        hiPdfId: '1fio9nw6epYSsEjxRyisRhpLnG7-hokRM',
-        hiPdfSize: '35 KB',
-      },
-
-      // HISTORY (3)
-      {
-        id: 'his-01',
-        subjectId: 'history',
-        part: 'Part 01',
-        title: 'Overview, Chronology & Portuguese (1498–1739)',
-        keywords: 'vasco da gama calicut zamorin cabral almeida blue water policy cartaz albuquerque goa 1510 nuno da cunha',
-        audioId: '1kbL_djxqqO6Awq4GFKPF4E1O3nHwsNyi',
-        audioSize: '8.6 MB',
-        enPdfId: '144CQQ5oFqNhPc0RbzuG2Pat1Y3DRhWv8',
-        enPdfSize: '87 KB',
-        hiPdfId: '1EXNekwtiJKC6kK7v7yoLVzqKFoDl_tUd',
-        hiPdfSize: '141 KB',
-      },
-      {
-        id: 'his-02',
-        subjectId: 'history',
-        part: 'Part 02',
-        title: 'English EIC & Dutch VOC',
-        keywords: 'east india company 1600 elizabeth hawkins jahangir masulipatnam surat 1613 thomas roe dutch voc 1602 pulicat pagoda bedara 1759 houtman',
-        audioId: '1uMc4iNQswWVKXzr-ZYGsoXWnIp_4oev5',
-        audioSize: '13.4 MB',
-        enPdfId: '1nq_PqXfsmT0dTkDZ_9INcaNp5hRDAL9C',
-        enPdfSize: '63 KB',
-        hiPdfId: '1WRPKMSL63SZTcR0HgEOXauNMnZv5sM5I',
-        hiPdfSize: '123 KB',
-      },
-      {
-        id: 'his-03',
-        subjectId: 'history',
-        part: 'Part 03',
-        title: 'Danish, French, Swedish & Exam Traps',
-        keywords: 'danish tranquebar serampore french 1664 francis caron pondicherry carnatic wars swedish 1731 exam traps',
-        audioId: '1h9WfZdt_LBO8gIso3Id_SdaMZcSWWcc-',
-        audioSize: '8.3 MB',
-        enPdfId: '1ID8m88BZJMwtrlDFvamAOzSXY1A4hyVE',
-        enPdfSize: '83 KB',
-        hiPdfId: '1e-hVOiS6zCc4RC37xjP7WsQ18D5lCTwC',
-        hiPdfSize: '132 KB',
-      },
-
-      // BRITISH EXPANSION IN INDIAN TERRITORIES (4)
-      {
-        id: 'his-ch2-01',
-        subjectId: 'history',
-        part: 'Part 01',
-        title: 'Overview, Presidencies & Carnatic Wars',
-        audioId: '1OiNmeTbPs1NPVaoHYl5vwnnchYfZIjJW',
-        audioSize: '7.2 MB',
-        enPdfId: '1Yx1sNmhf-VIZOZ_CyckQS_aIuP0mMl2c',
-        enPdfSize: '23 KB',
-        hiPdfId: '1QYP3IrTmonn7HI_LTcM231go1BEeC5MK',
-        hiPdfSize: '33 KB',
-      },
-      {
-        id: 'his-ch2-02',
-        subjectId: 'history',
-        part: 'Part 02',
-        title: 'Major Battles & Bengal Nawabs',
-        audioId: '10zPllSGItKGpSlyKCYqj04o8ps4U9vuW',
-        audioSize: '13.5 MB',
-        enPdfId: '1FGZcDFVV-ljAZGmDjPbMLqD10QD0-nZp',
-        enPdfSize: '26 KB',
-        hiPdfId: '1nyVyYC7GD51BHqJSTPZ06vEC10JBBPp9',
-        hiPdfSize: '37 KB',
-      },
-      {
-        id: 'his-ch2-03',
-        subjectId: 'history',
-        part: 'Part 03',
-        title: 'Mysore, Subsidiary Alliance & Punjab',
-        audioId: '1WmtpYdHTNAc3ygAnAsSg2vlaS82sN0b9',
-        audioSize: '13.1 MB',
-        enPdfId: '1qh9TqpF5Cowjj0IEejsGVgZr81FgqsBu',
-        enPdfSize: '21 KB',
-        hiPdfId: '1LM1I1xzSVXpmv_W8-4adr1nxvboCiRtc',
-        hiPdfSize: '31 KB',
-      },
-      {
-        id: 'his-ch2-04',
-        subjectId: 'history',
-        part: 'Part 04',
-        title: 'Afghan Wars, Burma & Exam Traps',
-        audioId: '1Ui-vszGTDoKxvIpOUPbPgQuy5M_FmpuN',
-        audioSize: '12.9 MB',
-        enPdfId: '1iB9ZMU79QBk4iqBghOdSKO3r5CAGo5R7',
-        enPdfSize: '22 KB',
-        hiPdfId: '1GpyNDmTK8FXhWyr6MD6cQkbPozWrOmJP',
-        hiPdfSize: '31 KB',
-      },
-
-      // SCIENCE - BIOLOGY (4)
-      {
-        id: 'sci-01',
-        subjectId: 'science',
-        part: 'Part 01',
-        title: 'Biology Intro & Branches',
-        keywords: 'aristotle lamarck treviranus botany theophrastus zoology microbiology leeuwenhoek genetics mendel cytology hooke immunology jenner',
-        audioId: '1W_kgGH7-STnAZLoi1uMk6RXakCl747j0',
-        audioSize: '9.6 MB',
-        enPdfId: '1FwHNXt9qMiMjZ68Vgq3TBX4CR8ieN4m5',
-        enPdfSize: '67 KB',
-        hiPdfId: '14EeAV_GOBjiqtOoFOHvSMxB4gghVF3Ik',
-        hiPdfSize: '153 KB',
-      },
-      {
-        id: 'sci-02',
-        subjectId: 'science',
-        part: 'Part 02',
-        title: 'Taxonomy & Five Kingdom Classification',
-        keywords: 'de candolle linnaeus binomial nomenclature systema naturae whittaker 1969 monera protista fungi chitin plantae animalia herbarium',
-        audioId: '1yVteuB8ZJgS1D_J_v5EeVRbcBbG2hJgE',
-        audioSize: '13.9 MB',
-        enPdfId: '17QR0sVCZmRXvBb94o41XKHXWfkJJlYf9',
-        enPdfSize: '100 KB',
-        hiPdfId: '1Nquw5pv2aK48u5Xbk9Hv62mQXepizEeC',
-        hiPdfSize: '188 KB',
-      },
-      {
-        id: 'sci-03',
-        subjectId: 'science',
-        part: 'Part 03',
-        title: 'Monera, Symbiosis & Acellular Structures',
-        keywords: 'archaebacteria cyanobacteria nostoc anabaena mycoplasma lichen mycorrhiza virus ivanowsky tmv viroids diener prions prusiner',
-        audioId: '1WFO8MTdo0vDcDHwYoABGonjF3AqV_XJc',
-        audioSize: '17.5 MB',
-        enPdfId: '1tHaSoQXzOUbqfCP4Jd7XtcbLdWQPg-gh',
-        enPdfSize: '79 KB',
-        hiPdfId: '1yYlOm-rDi5E-19Q7_t4E1Z4GjQN35Vu3',
-        hiPdfSize: '185 KB',
-      },
-      {
-        id: 'sci-04',
-        subjectId: 'science',
-        part: 'Part 04',
-        title: 'Biological Names (Animals & Plants)',
-        keywords: 'scientific names pavo cristatus panthera tigris leo pardus oryza sativa triticum aestivum camellia sinensis curcuma longa',
-        audioId: '18EwxdAOhlnSQpeIJXzruTM1noc1iCh18',
-        audioSize: '12.3 MB',
-        enPdfId: '1uGj2ZrUsHkRh9vDH7nxZv64cZORvINEd',
-        enPdfSize: '75 KB',
-        hiPdfId: '1ovqj_84KxPJneo9SaWjpdl957Lntm6TU',
-        hiPdfSize: '137 KB',
-      },
-
-      // PLANT KINGDOM (3)
-      {
-        id: 'sci-ch2-01',
-        subjectId: 'science',
-        part: 'Part 01',
-        title: 'Plant Introduction, Classification & Algae',
-        audioId: '1ixkcQYf84DcLlllBdejgXfDuQJSuShmw',
-        audioSize: '11.9 MB',
-        enPdfId: '1l2AxLhNr6-Gu1uJ9Do4Vl4Bf9A1PqJ4p',
-        enPdfSize: '30 KB',
-        hiPdfId: '10KufJLLPLWDvMY-Gg5zbamzrbtGcJEh7',
-        hiPdfSize: '49 KB',
-      },
-      {
-        id: 'sci-ch2-02',
-        subjectId: 'science',
-        part: 'Part 02',
-        title: 'Bryophyta & Pteridophyta',
-        audioId: '1XTPJIluDCeayae1l0GQpsylYASPPGcUR',
-        audioSize: '12.8 MB',
-        enPdfId: '14p-6O9IPrrePqfnydJyGWgIkQDRaeZIm',
-        enPdfSize: '23 KB',
-        hiPdfId: '1V_M1xmqWK9t-4oHvPGHR4iDEvnMaXkwr',
-        hiPdfSize: '39 KB',
-      },
-      {
-        id: 'sci-ch2-03',
-        subjectId: 'science',
-        part: 'Part 03',
-        title: 'Gymnosperms, Angiosperms, Monocots & Dicots',
-        audioId: '1bLMGGz6xopUobIE6W_qIW8UlN0svPRJE',
-        audioSize: '13.5 MB',
-        enPdfId: '1-sEUUDyqHszuT6p1w1YMLOSctxCDndkF',
-        enPdfSize: '23 KB',
-        hiPdfId: '1nUnJAJB_oytLJXmP5eaPG89jz4Z0bsLQ',
-        hiPdfSize: '36 KB',
-      },
-
-      // SUMMITS (10)
-      {
-        id: 'ca-summits-01',
-        subjectId: 'current-affairs',
-        part: 'Part 01',
-        title: 'G20, G7, WEF, UNCTAD & Global Summits',
-        audioId: '1YxtvFrN98lUdInRaYVFWIGxOLVj9c_of',
-        audioSize: '10.3 MB',
-        enPdfId: '1xIYj7Jsh_lojnUN_h24R8_4ME0qBTw9W',
-        enPdfSize: '164 KB',
-        hiPdfId: '1YUk9d6zjFJEIuS92QqfoDqbCByFW8E67',
-        hiPdfSize: '204 KB',
-      },
-      {
-        id: 'ca-summits-02',
-        subjectId: 'current-affairs',
-        part: 'Part 02',
-        title: 'BRICS Summits & Ministerial Meetings',
-        audioId: '1KbR6jWddhsqyhrJqSPcAX1pnx7q42u27',
-        audioSize: '9 MB',
-        enPdfId: '1J_z8hWvCgMXWcpJ7n7t-HrYehr6JEJli',
-        enPdfSize: '178 KB',
-        hiPdfId: '1O4TkBDeHZU0tARWN2y1V1rmIXjTzbmvr',
-        hiPdfSize: '177 KB',
-      },
-      {
-        id: 'ca-summits-03',
-        subjectId: 'current-affairs',
-        part: 'Part 03',
-        title: 'SCO, NATO, ASEAN, BIMSTEC, IORA & I2U2',
-        audioId: '1Af5XGdrWQSqLT04hHuKXKZHLCGZaMPrG',
-        audioSize: '12.8 MB',
-        enPdfId: '1d1HFoescyTZ0oHJo7srZsmS0xKbB9-83',
-        enPdfSize: '228 KB',
-        hiPdfId: '1-I2oM--zN_zfzDDBiWM43D27QlEMheWC',
-        hiPdfSize: '197 KB',
-      },
-      {
-        id: 'ca-summits-04',
-        subjectId: 'current-affairs',
-        part: 'Part 04',
-        title: 'Diplomacy, Defence, Security & Commonwealth',
-        audioId: '1noBwD1-hBKyc-3yQpNIeFZcHwkXmyAAY',
-        audioSize: '11.1 MB',
-        enPdfId: '1zRgznKMWUdZxhtVLPw2YNCmzbUZH2NKy',
-        enPdfSize: '194 KB',
-        hiPdfId: '1p2kbITfYRrQaec_8i-QjndoPB_3CglhN',
-        hiPdfSize: '191 KB',
-      },
-      {
-        id: 'ca-summits-05',
-        subjectId: 'current-affairs',
-        part: 'Part 05',
-        title: 'Governance, Policy, Finance & Urban India',
-        audioId: '1G3XIGCJn8niTkD-W_54U1PWfRFCNSZUy',
-        audioSize: '10.5 MB',
-        enPdfId: '1JgyBMn8A7s07LTgXbT1ENC8WyTgiRwNK',
-        enPdfSize: '160 KB',
-        hiPdfId: '1VjdrZoiEvRn4LTPTH_A7UdI8OUI9IcSj',
-        hiPdfSize: '158 KB',
-      },
-      {
-        id: 'ca-summits-06',
-        subjectId: 'current-affairs',
-        part: 'Part 06',
-        title: 'Climate, COP, UNCCD, Forests & Wildlife',
-        audioId: '1QX2nLjVn2zrLrIcbXWfsBqNW0FVOURUu',
-        audioSize: '15.5 MB',
-        enPdfId: '15mdXLUmbmXISS4F-ukZFE9FhaITtC-W4',
-        enPdfSize: '209 KB',
-        hiPdfId: '1UQwBO6ELmr5xZq5g5FPFLyrY9IVYWbid',
-        hiPdfSize: '209 KB',
-      },
-      {
-        id: 'ca-summits-07',
-        subjectId: 'current-affairs',
-        part: 'Part 07',
-        title: 'Clean Energy, Solar, Green Hydrogen & Water',
-        audioId: '12KDjKXiawApaSkTNBKsVuIXRk05B4tJL',
-        audioSize: '14.3 MB',
-        enPdfId: '1TMlD9nVP5wNp9ThqE61i7ISA3L4b2R9j',
-        enPdfSize: '141 KB',
-        hiPdfId: '1r07Gm8jOXSa37utZi_oed-Sh_iNikDlK',
-        hiPdfSize: '151 KB',
-      },
-      {
-        id: 'ca-summits-08',
-        subjectId: 'current-affairs',
-        part: 'Part 08',
-        title: 'AI, Telecom, Semiconductors, Space & Science',
-        audioId: '1PWg4WSFwVYDRvsD_Z7gFd076VgTKf4Rp',
-        audioSize: '7.6 MB',
-        enPdfId: '1dmZm1WWdjz1RCh5VYtljZGzE5fXrk_mc',
-        enPdfSize: '198 KB',
-        hiPdfId: '1EZCX1XMrkTs8U1TgapgaE9nvMKKOR4vx',
-        hiPdfSize: '183 KB',
-      },
-      {
-        id: 'ca-summits-09',
-        subjectId: 'current-affairs',
-        part: 'Part 09',
-        title: 'Health, Medicine, Culture, Spirituality & Heritage',
-        audioId: '1nGEHuAKU03ZTp-cBmVhiodLqxr2K3OxV',
-        audioSize: '10.9 MB',
-        enPdfId: '1IEtbDEz8_VtuQsMZi5ONwRYkAZSTXyzW',
-        enPdfSize: '178 KB',
-        hiPdfId: '1spSx-gvAFrK68Ek7TxG8CAB8BHjkSmnW',
-        hiPdfSize: '179 KB',
-      },
-      {
-        id: 'ca-summits-10',
-        subjectId: 'current-affairs',
-        part: 'Part 10',
-        title: 'Food, Agriculture, Textiles, Plastics & Aviation',
-        audioId: '1MAo91CAeXURsdY6JEm4juJZdBYR4ohr5',
-        audioSize: '11.5 MB',
-        enPdfId: '1zWVmxKyUVwADcrgmJ4mH599T7W8HUQ7o',
-        enPdfSize: '136 KB',
-        hiPdfId: '1U_EgV0aotQRaRB3W7oQJG7qdDht9XuPE',
-        hiPdfSize: '149 KB',
-      },
-
-      // CURRENT AFFAIRS 2026 - APPOINTMENTS (11)
-      {
-        id: 'ca-01',
-        subjectId: 'current-affairs',
-        part: 'Part 01',
-        title: 'Politics, State CMs & Governors',
-        keywords: 'appointments 2026 chief ministers governors state politics',
-        audioId: '1qaJI-3AtQQxdc5S9rbZrEX0IuY5z3Ti2',
-        audioSize: '10.2 MB',
-        enPdfId: '1huVy8GXbBl977VGfM9K375fAMPUV2tKE',
-        enPdfSize: '154 KB',
-        hiPdfId: '1MVXIuey-ddojok57vqlUbXquvKvzHCpd',
-        hiPdfSize: '154 KB',
-      },
-      {
-        id: 'ca-02',
-        subjectId: 'current-affairs',
-        part: 'Part 02',
-        title: 'Constitutional Offices & Global Politics',
-        keywords: 'appointments 2026 constitutional offices presidents prime ministers world leaders',
-        audioId: '14Sda9Nn-jcsiLZpaQ_5RlBu7Thq4lmlK',
-        audioSize: '13.7 MB',
-        enPdfId: '1Ea3Zx5UsZ7tND8rNEt4zfKMKFhcD0Tx6',
-        enPdfSize: '139 KB',
-        hiPdfId: '1bfjhJu_Krc4jT6ndLfcRwfsTuKODnzgC',
-        hiPdfSize: '134 KB',
-      },
-      {
-        id: 'ca-03',
-        subjectId: 'current-affairs',
-        part: 'Part 03',
-        title: 'Government & Public Bodies',
-        keywords: 'appointments 2026 government ministries psus public bodies commissions',
-        audioId: '1NwNq1zre7dmG7mBhZCZKoSB5fE8GwJk0',
-        audioSize: '14.0 MB',
-        enPdfId: '1r2DPL9CWR2jwpQ23MllwMQWYYFMNid5t',
-        enPdfSize: '198 KB',
-        hiPdfId: '1m8H2e_CsTDs22UeJUiSQ6SPdd4WxXplS',
-        hiPdfSize: '187 KB',
-      },
-      {
-        id: 'ca-04',
-        subjectId: 'current-affairs',
-        part: 'Part 04',
-        title: 'Finance, RBI, SEBI & Regulators',
-        keywords: 'appointments 2026 finance rbi sebi irdai banking regulators',
-        audioId: '10PDesdBb64ZkrV2SukBopNfKHgFIyPre',
-        audioSize: '15.1 MB',
-        enPdfId: '1lFeISKiwZCLDh3ntNJb4VvxO_qcC7_d8',
-        enPdfSize: '159 KB',
-        hiPdfId: '1fHSBvDW0M-rrRN4vdfIUxeVtpJEqmjGP',
-        hiPdfSize: '159 KB',
-      },
-      {
-        id: 'ca-05',
-        subjectId: 'current-affairs',
-        part: 'Part 05',
-        title: 'Finance, Taxation & Global Bodies',
-        keywords: 'appointments 2026 taxation cbdt cbic imf world bank adb global economic bodies',
-        audioId: '1-n3fh0XATo4wjgbRfd_CE25qzcaWrLxq',
-        audioSize: '13.8 MB',
-        enPdfId: '1qv2hLbHK3sCeqyCrbIBvM2FvBqZ2GujV',
-        enPdfSize: '168 KB',
-        hiPdfId: '1X0vVMMl3cFZFLfSu1Y2xjCJw5rCkE4Iw',
-        hiPdfSize: '162 KB',
-      },
-      {
-        id: 'ca-06',
-        subjectId: 'current-affairs',
-        part: 'Part 06',
-        title: 'Judiciary & Legal Appointments',
-        keywords: 'appointments 2026 supreme court chief justice high court attorney general legal',
-        audioId: '1r3l_ZmsGL1dUHJA2au8dgACyAxkpcFKC',
-        audioSize: '12.8 MB',
-        enPdfId: '1HUp8-Gwgx37T56ryQzxGl1ekIZgb-OeG',
-        enPdfSize: '203 KB',
-        hiPdfId: '1zT_sxwv45wARt3JKcmGhRNk_IlWI_11U',
-        hiPdfSize: '193 KB',
-      },
-      {
-        id: 'ca-07',
-        subjectId: 'current-affairs',
-        part: 'Part 07',
-        title: 'Defence & Armed Forces',
-        keywords: 'appointments 2026 army navy air force cds drdo defence forces',
-        audioId: '13y0JZLE3Od5437YBgvwhCytgPnzJbbyM',
-        audioSize: '11.8 MB',
-        enPdfId: '1TmPw_wAJRIob3c3xS-LfpTYrcphbFVdN',
-        enPdfSize: '156 KB',
-        hiPdfId: '1uiJ_ebjHrITCdknxHvgnu6FfpJDoOlak',
-        hiPdfSize: '153 KB',
-      },
-      {
-        id: 'ca-08',
-        subjectId: 'current-affairs',
-        part: 'Part 08',
-        title: 'Policing, Intelligence & Security',
-        keywords: 'appointments 2026 cbi ib raw nia bsf crpf cisf police security',
-        audioId: '1OejSyPO3xwfAykGTHfo8n5nMFXZyq2us',
-        audioSize: '18.8 MB',
-        enPdfId: '1iaSSA3kINJnNvAnzY8jEX4zBmB6MGrfx',
-        enPdfSize: '166 KB',
-        hiPdfId: '1sVy0wOhoHWXZaxSDlOQC_iLYSOsgw495',
-        hiPdfSize: '159 KB',
-      },
-      {
-        id: 'ca-09',
-        subjectId: 'current-affairs',
-        part: 'Part 09',
-        title: 'Diplomacy & International Bodies',
-        keywords: 'appointments 2026 ambassadors un unesco who international diplomacy',
-        audioId: '1ljjT8EdJTbfc7aFMKsdhSb53VHoOEG_K',
-        audioSize: '9.1 MB',
-        enPdfId: '1cR6EPuLDquDlHqzS-ZBTfQkRyJhhZ458',
-        enPdfSize: '191 KB',
-        hiPdfId: '1rX9mF-kuoXDLxNdAnQG8oqhlc5jcC6y6',
-        hiPdfSize: '186 KB',
-      },
-      {
-        id: 'ca-10',
-        subjectId: 'current-affairs',
-        part: 'Part 10',
-        title: 'Science, Education & Culture',
-        keywords: 'appointments 2026 isro ugc ncert iit csir science education culture',
-        audioId: '13tzwczKlNO4h0BrEMSrKud1mIOawokGX',
-        audioSize: '12.0 MB',
-        enPdfId: '1caPHaussJkBema0p3xGYCobPhA1w3jvH',
-        enPdfSize: '188 KB',
-        hiPdfId: '1GUVEkCJQGlIPmomapm0kNhwjaUHcf1av',
-        hiPdfSize: '184 KB',
-      },
-      {
-        id: 'ca-11',
-        subjectId: 'current-affairs',
-        part: 'Part 11',
-        title: 'Sports & One-Liners',
-        keywords: 'appointments 2026 bcci icc ioa sports coaches one liners',
-        audioId: '1fmoZSZikbYUQRetLAk_-hRIaWcJ8OH5V',
-        audioSize: '7.8 MB',
-        enPdfId: '1yJyVCg_vgUVS_5KiK-u5DTGRVC6bQx2N',
-        enPdfSize: '200 KB',
-        hiPdfId: '1wHNtwd7-NFT5d2zI96bm4rtKgGUCyk_i',
-        hiPdfSize: '214 KB',
-      },
-    ];
+    const audioBooks = window.EFPAudioBooks;
+    const { subjects: SUBJECTS, lessons: LESSONS } = audioBooks;
 
     // ==================== EXACT GOOGLE DRIVE FOLDER HIERARCHY ====================
     const FOLDER_TREE = {
@@ -1297,10 +713,6 @@ body.focus-reader { overflow: hidden; }
     const driveDownloadUrl = (id) => `https://drive.google.com/uc?export=download&id=${id}`;
     const driveFolderUrl = (id) => `https://drive.google.com/drive/folders/${id}`;
 
-    // ==================== PERSISTENT STATE ====================
-    const STORAGE_KEY = 'audiobooks_hub_state_v1';
-
-
 (function studyHub() {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -1308,27 +720,10 @@ body.focus-reader { overflow: hidden; }
   const escape = (value) => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const lessonsById = new Map(LESSONS.map(lesson => [lesson.id, lesson]));
   const subjectsById = new Map(SUBJECTS.map(subject => [subject.id, subject]));
-  const validIds = (value) => Array.isArray(value) ? [...new Set(value.filter(id => lessonsById.has(id)))] : [];
+  const state = audioBooks.read() || audioBooks.normalize();
 
-  function sanitizeState(data) {
-    const validEntries = (obj, accept) => Object.fromEntries(
-      Object.entries(obj && typeof obj === 'object' ? obj : {}).filter(([id, val]) => lessonsById.has(id) && accept(val))
-    );
-    return {
-      completed: validIds(data.completed),
-      bookmarked: validIds(data.bookmarked),
-      notes: validEntries(data.notes, val => typeof val === 'string'),
-      lang: data.lang === 'hi' ? 'hi' : 'en',
-      lastLessonId: lessonsById.has(data.lastLessonId) ? data.lastLessonId : null
-    };
-  }
-  function readState() {
-    try { return sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}); }
-    catch { return sanitizeState({}); }
-  }
-  const state = readState();
-  function persist(next = state) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); return true; }
+  function persist() {
+    try { audioBooks.write(state); return true; }
     catch { return false; }
   }
   const filters = { subject: 'all', status: 'all', search: '', browse: 'folders', folderPath: ['root'] };
@@ -1822,35 +1217,6 @@ body.focus-reader { overflow: hidden; }
     $('subjectSelect').innerHTML = '<option value="all">All subjects</option>' + SUBJECTS.map(s => `<option value="${s.id}">${escape(s.name)}</option>`).join('');
     $('jump').innerHTML = SUBJECTS.map(s => `<optgroup label="${escape(s.name)}">${LESSONS.filter(l => l.subjectId === s.id).map(l => `<option value="${l.id}">${l.part} · ${escape(l.title)}</option>`).join('')}</optgroup>`).join('');
   }
-  $('importAudioProgress').addEventListener('click', () => $('audioProgressFile').click());
-  $('audioProgressFile').addEventListener('change', async event => {
-    const [file] = event.target.files;
-    event.target.value = '';
-    if (!file) return;
-    const status = $('audioProgressStatus');
-    try {
-      const backup = JSON.parse(await file.text());
-      if (backup?.format !== STORAGE_KEY || !Array.isArray(backup.progress?.completed) ||
-          !Array.isArray(backup.progress?.bookmarked)) throw new Error('Invalid AudioBooks backup.');
-      const imported = sanitizeState(backup.progress);
-      const next = {
-        ...state,
-        completed: [...new Set([...state.completed, ...imported.completed])],
-        bookmarked: [...new Set([...state.bookmarked, ...imported.bookmarked])],
-        notes: {...imported.notes, ...state.notes},
-        lastLessonId: state.lastLessonId || imported.lastLessonId
-      };
-      if (!persist(next)) {
-        status.textContent = 'Could not save progress. Check browser storage and try again.';
-        return;
-      }
-      Object.assign(state, next);
-      renderLibrary();
-      status.textContent = 'AudioBooks progress imported.';
-    } catch {
-      status.textContent = 'Choose a valid AudioBooks progress backup (.json).';
-    }
-  });
   document.querySelectorAll('[data-lang]').forEach(btn => btn.addEventListener('click', () => {
     if (state.lang === btn.dataset.lang) return;
     state.lang = btn.dataset.lang;
@@ -1991,6 +1357,26 @@ body.focus-reader { overflow: hidden; }
   });
   window.addEventListener('online', () => { if (active && view === 'read') updatePdf(); });
   window.addEventListener('offline', () => { if (active && view === 'read') showPdfStatus('You are offline.',true); });
+  function syncSavedProgress() {
+    const previousLanguage = state.lang;
+    Object.assign(state, audioBooks.read() || audioBooks.normalize());
+    syncLanguage();
+    if (active) {
+      renderLessonStatus();
+      renderParts();
+      if (document.activeElement !== $('notes')) $('notes').value = state.notes[active.id] || '';
+      if (view === 'read' && previousLanguage !== state.lang) updatePdf();
+    } else {
+      renderLibrary();
+    }
+    if ($('lessonMenu').open) renderMenu();
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === audioBooks.storageKey || event.key === null) syncSavedProgress();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) syncSavedProgress();
+  });
   window.addEventListener('resize', syncDockHeight);
   if ('ResizeObserver' in window) new ResizeObserver(syncDockHeight).observe($('audioPanel'));
   try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch {}

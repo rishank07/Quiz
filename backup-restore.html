@@ -281,12 +281,12 @@
     <section class="hero">
       <span class="eyebrow">ExamFusion Prep · Device Backup</span>
       <h1>Backup &amp; Restore</h1>
-      <p>Save your bookmarks, chapter progress, quiz answers, and recent Mixed Practice sets to one backup, then restore them after clearing browser data, reinstalling the app, or moving to another device.</p>
+      <p>Save your bookmarks, study progress, quiz answers, recent Mixed Practice sets, and AudioBooks data to one backup. Restore them after reinstalling the app or moving to another device.</p>
     </section>
 
     <section class="summary" aria-label="Saved data summary">
-      <div class="stat"><strong id="bookmarkCount">0</strong><span>Bookmarked questions on this device</span></div>
-      <div class="stat"><strong id="progressCount">0</strong><span>Chapter progress entries on this device</span></div>
+      <div class="stat"><strong id="bookmarkCount">0</strong><span>Saved bookmarks on this device</span></div>
+      <div class="stat"><strong id="progressCount">0</strong><span>Study progress entries on this device</span></div>
     </section>
 
     <section class="grid">
@@ -308,7 +308,7 @@
 
       <article class="card">
         <h2>⬆️ Restore Backup</h2>
-        <p>Select an ExamFusion backup JSON or text file. By default, saved data is merged with what is already on this device.</p>
+        <p>Select an ExamFusion backup or an AudioBooks progress JSON file. By default, saved data is merged with what is on this device.</p>
 
         <label class="file-label">
           Choose Backup File (.json or .txt)
@@ -337,7 +337,7 @@
         <h2 id="dangerTitle">⚠️ Reset Study Data</h2>
         <span class="danger-pill">Danger Zone</span>
       </div>
-      <p>Delete every ExamFusion bookmark, chapter-progress entry, and saved quiz attempt on this device. Dark Mode and other app settings will stay unchanged.</p>
+      <p>Delete saved bookmarks, study progress, quiz attempts, and AudioBooks notes and reading preferences on this device.</p>
       <p class="danger-note"><strong>Recommended:</strong> save a backup before resetting. This action affects only this browser/app installation.</p>
       <div class="danger-actions">
         <button class="danger-backup" type="button" id="dangerBackupBtn">⬇️ Create Backup First</button>
@@ -352,6 +352,7 @@
         <div class="details-body">
           <ul>
             <li>Question bookmarks saved by ExamFusion Prep.</li>
+            <li>AudioBooks bookmarks, completed lessons, notes, last lesson, and PDF language.</li>
             <li>Visited/completed chapter progress for supported study sections.</li>
             <li>Saved answers and resume position for Books, Current Affairs, Bihar 60 Sets, and Original Practice quizzes.</li>
             <li>Up to 20 recent Mixed Practice sets, including their Resume/Review state.</li>
@@ -372,7 +373,7 @@
       <div class="reset-summary" id="resetSummary"></div>
       <label class="reset-check">
         <input type="checkbox" id="resetConfirmCheck">
-        <span>I understand that my current ExamFusion bookmarks and chapter progress will be deleted.</span>
+        <span>I understand that my ExamFusion bookmarks, progress, and AudioBooks data will be deleted.</span>
       </label>
       <div class="reset-modal-actions">
         <button class="btn btn-ghost" type="button" id="resetCancelBtn">Cancel</button>
@@ -387,10 +388,12 @@
   </div>
 
   <script src="/backup-code.js"></script>
+  <script src="/audiobooks/library.js"></script>
   <script>
     (function () {
       "use strict";
 
+      var audioBooks = window.EFPAudioBooks;
       var BOOKMARK_KEY = "efp_bookmarks";
       var PROGRESS_PREFIX = "efp_visited_";
       var MIXED_STATE_KEY = "efp_mixed_practice_state_v1";
@@ -615,8 +618,9 @@
         return !!practice.mixedState || (practice.mixedBookmarks || []).length > 0 || (practice.mixedRecentSets || []).length > 0 || Object.keys(practice.rapid || {}).length > 0 || Object.keys(practice.quizProgress || {}).length > 0 || Object.keys(practice.originalAttempts || {}).length > 0;
       }
 
-      function countAllBookmarks(bookmarks, practice) {
-        return countBookmarks(bookmarks) + countPracticeBookmarks(practice || { rapid: {}, mixedBookmarks: [] });
+      function countAllBookmarks(bookmarks, practice, audioState) {
+        return countBookmarks(bookmarks) + countPracticeBookmarks(practice || { rapid: {}, mixedBookmarks: [] })
+          + (audioState ? audioState.bookmarked.length : 0);
       }
 
       function countBookmarks(bookmarks) {
@@ -649,18 +653,26 @@
         return total;
       }
 
-      function countAllProgress(progress, practice) {
-        return countProgress(progress) + countPracticeProgress(practice);
+      function countAllProgress(progress, practice, audioState) {
+        return countProgress(progress) + countPracticeProgress(practice) + (audioState ? audioState.completed.length : 0);
+      }
+
+      function hasAudioBooksData(audioState) {
+        return Boolean(audioState && (audioState.completed.length || audioState.bookmarked.length ||
+          Object.keys(audioState.notes).length || audioState.lastLessonId || audioState.lang !== "en"));
       }
 
       function refreshCounts() {
         var practice = getPracticeData();
-        var bookmarkTotal = countAllBookmarks(getBookmarks(), practice);
-        var progressTotal = countAllProgress(getProgress(), practice);
+        var audioState = audioBooks.read();
+        var bookmarkTotal = countAllBookmarks(getBookmarks(), practice, audioState);
+        var progressTotal = countAllProgress(getProgress(), practice, audioState);
+        var hasPractice = hasPracticeData(practice);
+        var hasAudioBooks = hasAudioBooksData(audioState);
         bookmarkCountEl.textContent = bookmarkTotal;
         progressCountEl.textContent = progressTotal;
-        resetOpenBtn.disabled = bookmarkTotal + progressTotal === 0 && !hasPracticeData(practice);
-        return { bookmarks: bookmarkTotal, progress: progressTotal, practice: hasPracticeData(practice) };
+        resetOpenBtn.disabled = bookmarkTotal + progressTotal === 0 && !hasPractice && !hasAudioBooks;
+        return { bookmarks: bookmarkTotal, progress: progressTotal, practice: hasPractice, audioBooks: hasAudioBooks };
       }
 
       function showStatus(el, kind, message) {
@@ -685,7 +697,8 @@
           data: {
             bookmarks: getBookmarks(),
             progress: getProgress(),
-            practice: getPracticeData()
+            practice: getPracticeData(),
+            audioBooks: audioBooks.read() || audioBooks.normalize()
           }
         };
       }
@@ -834,8 +847,25 @@
         return { method: "download", fileName: fileName };
       }
 
+      function normalizeAudioBooksBackup(value) {
+        if (!value || !Array.isArray(value.completed) || !Array.isArray(value.bookmarked)) {
+          throw new Error("This backup contains invalid AudioBooks progress.");
+        }
+        return audioBooks.normalize(value);
+      }
+
       function normalizeBackup(obj) {
         if (!obj || typeof obj !== "object") throw new Error("This is not a valid JSON backup.");
+        if (obj.format === audioBooks.storageKey) {
+          return {
+            bookmarks: {},
+            progress: {},
+            practice: normalizePracticeData(),
+            audioBooks: normalizeAudioBooksBackup(obj.progress),
+            audioBooksOnly: true,
+            exportedAt: obj.exportedAt || "Unknown date"
+          };
+        }
         if (obj.app !== APP_NAME || Number(obj.schema) !== SCHEMA_VERSION || !obj.data || typeof obj.data !== "object") {
           throw new Error("This file is not a supported ExamFusion Prep backup.");
         }
@@ -856,6 +886,8 @@
           bookmarks: bookmarks,
           progress: progress,
           practice: normalizePracticeData(obj.data.practice),
+          audioBooks: Object.prototype.hasOwnProperty.call(obj.data, "audioBooks")
+            ? normalizeAudioBooksBackup(obj.data.audioBooks) : undefined,
           exportedAt: obj.exportedAt || "Unknown date"
         };
       }
@@ -1003,7 +1035,7 @@
         }
       }
 
-      function restoreBackup(data, replace) {
+      function restoreExamFusionProgress(data, replace) {
         if (replace) {
           var toRemove = [];
           for (var i = 0; i < localStorage.length; i++) {
@@ -1028,21 +1060,44 @@
         writePracticeData(data.practice, false);
       }
 
+      function studyStorageKeys() {
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (key === BOOKMARK_KEY || key === audioBooks.storageKey || (key && key.indexOf(PROGRESS_PREFIX) === 0) || isPracticeKey(key)) keys.push(key);
+        }
+        return keys;
+      }
+
+      function clearStudyData() {
+        studyStorageKeys().forEach(function (key) { localStorage.removeItem(key); });
+      }
+
+      function restoreBackup(data, replace) {
+        var keys = data.audioBooksOnly ? [audioBooks.storageKey] : studyStorageKeys();
+        var before = keys.map(function (key) { return [key, localStorage.getItem(key)]; });
+        try {
+          if (!data.audioBooksOnly) restoreExamFusionProgress(data, replace);
+          if (data.audioBooks) {
+            audioBooks.write(replace ? data.audioBooks : audioBooks.merge(audioBooks.read(), data.audioBooks));
+          }
+        } catch (error) {
+          if (data.audioBooksOnly) localStorage.removeItem(audioBooks.storageKey);
+          else clearStudyData();
+          before.forEach(function (entry) {
+            if (entry[1] !== null) localStorage.setItem(entry[0], entry[1]);
+          });
+          throw error;
+        }
+      }
+
       function snapshotStudyData() {
         return {
           bookmarks: getBookmarks(),
           progress: getProgress(),
-          practice: getPracticeData()
+          practice: getPracticeData(),
+          audioBooks: audioBooks.read()
         };
-      }
-
-      function clearStudyData() {
-        var keys = [];
-        for (var i = 0; i < localStorage.length; i++) {
-          var key = localStorage.key(i);
-          if (key === BOOKMARK_KEY || (key && key.indexOf(PROGRESS_PREFIX) === 0) || isPracticeKey(key)) keys.push(key);
-        }
-        keys.forEach(function (key) { localStorage.removeItem(key); });
       }
 
       function restoreSnapshot(snapshot) {
@@ -1057,6 +1112,7 @@
           localStorage.setItem(key, JSON.stringify(uniqueStrings(progress[key])));
         });
         writePracticeData(snapshot && snapshot.practice, true);
+        if (snapshot && snapshot.audioBooks) audioBooks.write(snapshot.audioBooks);
       }
 
       function hideUndo(clearSnapshot) {
@@ -1088,8 +1144,10 @@
 
       function openResetModal() {
         var totals = refreshCounts();
-        if (totals.bookmarks + totals.progress === 0 && !totals.practice) return;
-        resetSummary.textContent = "This will delete " + totals.bookmarks + " bookmarks and " + totals.progress + " chapter-progress entries from this device." + (totals.practice ? " Saved Rapid/Mixed Practice data will also be cleared." : "");
+        if (totals.bookmarks + totals.progress === 0 && !totals.practice && !totals.audioBooks) return;
+        resetSummary.textContent = "This will delete " + totals.bookmarks + " bookmarks and " + totals.progress + " progress entries from this device."
+          + (totals.practice ? " Saved Rapid/Mixed Practice data will also be cleared." : "")
+          + (totals.audioBooks ? " AudioBooks notes and reading preferences will be reset." : "");
         resetConfirmCheck.checked = false;
         resetConfirmBtn.disabled = true;
         resetModal.hidden = false;
@@ -1110,8 +1168,8 @@
         try {
           var payload = backupPayload();
           var result = await saveJson(payload);
-          var b = countAllBookmarks(payload.data.bookmarks, payload.data.practice);
-          var p = countAllProgress(payload.data.progress, payload.data.practice);
+          var b = countAllBookmarks(payload.data.bookmarks, payload.data.practice, payload.data.audioBooks);
+          var p = countAllProgress(payload.data.progress, payload.data.practice, payload.data.audioBooks);
           var where = result.method === "picker" ? "Backup saved" :
             result.method === "file-share" ? "Android backup file shared" :
             result.method === "code-share" ? "Android Backup Code shared" :
@@ -1120,7 +1178,7 @@
             "Backup download started";
           var kind = result.method === "code-ready" ? "warn" : "good";
           var suffix = result.cancelled ? " Share panel was closed; the code is still available below." : "";
-          showStatus(statusEl, kind, where + ": " + b + " bookmarks and " + p + " chapter-progress entries." + suffix);
+          showStatus(statusEl, kind, where + ": " + b + " bookmarks and " + p + " progress entries." + suffix);
           if (isAndroidAppContext() && buttonEl === dangerBackupBtn && !backupCodeBox.hidden) {
             backupCodeBox.scrollIntoView({ behavior: "smooth", block: "center" });
           }
@@ -1195,8 +1253,8 @@
         clearStatus(resetStatus);
         try {
           var snapshot = snapshotStudyData();
-          var bookmarkTotal = countAllBookmarks(snapshot.bookmarks, snapshot.practice);
-          var progressTotal = countAllProgress(snapshot.progress, snapshot.practice);
+          var bookmarkTotal = countAllBookmarks(snapshot.bookmarks, snapshot.practice, snapshot.audioBooks);
+          var progressTotal = countAllProgress(snapshot.progress, snapshot.practice, snapshot.audioBooks);
           clearStudyData();
           closeResetModal();
           refreshCounts();
@@ -1231,7 +1289,7 @@
           selectedBackup = normalizeBackup(parsed);
           restoreBtn.disabled = false;
           fileName.textContent = "Android Backup Code loaded";
-          showStatus(restoreStatus, "good", "Valid Backup Code: " + countAllBookmarks(selectedBackup.bookmarks, selectedBackup.practice) + " bookmarks, " + countAllProgress(selectedBackup.progress, selectedBackup.practice) + " progress entries. Now tap Restore Loaded Backup.");
+          showStatus(restoreStatus, "good", "Valid Backup Code: " + countAllBookmarks(selectedBackup.bookmarks, selectedBackup.practice, selectedBackup.audioBooks) + " bookmarks, " + countAllProgress(selectedBackup.progress, selectedBackup.practice, selectedBackup.audioBooks) + " progress entries. Now tap Restore Loaded Backup.");
           restoreBtn.textContent = "Restore Loaded Backup";
         } catch (e) {
           fileName.textContent = "No valid backup loaded";
@@ -1261,7 +1319,7 @@
             showStatus(
               restoreStatus,
               "good",
-              "Valid backup: " + countAllBookmarks(selectedBackup.bookmarks, selectedBackup.practice) + " bookmarks, " + countAllProgress(selectedBackup.progress, selectedBackup.practice) + " progress entries. Created: " + selectedBackup.exportedAt
+              "Valid backup: " + countAllBookmarks(selectedBackup.bookmarks, selectedBackup.practice, selectedBackup.audioBooks) + " bookmarks, " + countAllProgress(selectedBackup.progress, selectedBackup.practice, selectedBackup.audioBooks) + " progress entries. Created: " + selectedBackup.exportedAt
             );
           } catch (e) {
             selectedBackup = null;
@@ -1280,17 +1338,18 @@
       restoreBtn.addEventListener("click", function () {
         if (!selectedBackup) return;
         var replace = !!replaceMode.checked;
-        var b = countAllBookmarks(selectedBackup.bookmarks, selectedBackup.practice);
-        var p = countAllProgress(selectedBackup.progress, selectedBackup.practice);
-        var action = replace ? "REPLACE the current ExamFusion bookmarks/progress with" : "MERGE the current ExamFusion bookmarks/progress with";
-        var ok = window.confirm(action + " this backup?\n\nBackup contains " + b + " bookmarks and " + p + " chapter-progress entries.");
+        var b = countAllBookmarks(selectedBackup.bookmarks, selectedBackup.practice, selectedBackup.audioBooks);
+        var p = countAllProgress(selectedBackup.progress, selectedBackup.practice, selectedBackup.audioBooks);
+        var scope = selectedBackup.audioBooksOnly ? "AudioBooks data" : "ExamFusion bookmarks and study progress";
+        var action = replace ? "Replace the current " : "Merge the current ";
+        var ok = window.confirm(action + scope + " with this backup?\n\nBackup contains " + b + " bookmarks and " + p + " progress entries.");
         if (!ok) return;
 
         try {
           hideUndo(true);
           restoreBackup(selectedBackup, replace);
           refreshCounts();
-          showStatus(restoreStatus, "good", "Restore complete. Open or reload a chapter/quiz page to see the restored bookmarks and progress.");
+          showStatus(restoreStatus, "good", "Restore complete. Open the study page or All Bookmarks to see your restored data.");
         } catch (e) {
           showStatus(restoreStatus, "bad", "Restore failed: " + (e && e.message ? e.message : "Browser storage is unavailable."));
         }
