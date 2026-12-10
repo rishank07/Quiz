@@ -545,6 +545,19 @@
     </div>
   </dialog>
 
+  <dialog id="backupDialog" class="qv-dialog qv-form" aria-labelledby="backupTitle">
+    <div class="qv-heading">
+      <h2 id="backupTitle">Export backup</h2>
+      <button type="button" id="backupClose" class="qv-btn">Close</button>
+    </div>
+    <p id="backupWarning" class="qv-error" hidden>Mock storage is unavailable. This backup contains questions only.</p>
+    <p id="backupStatus" role="status" class="text-sm text-slate-600"></p>
+    <div class="qv-mode">
+      <button type="button" id="backupSave" class="qv-btn qv-primary" hidden>Save to device</button>
+      <a id="backupDownload" class="qv-btn" download>Download JSON</a>
+    </div>
+  </dialog>
+
   <!-- Toast Container -->
   <div id="toast" role="status" class="qv-toast fixed bottom-5 right-5 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
 
@@ -1971,6 +1984,8 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         handleFiles(files, mockLinkId);
       });
 
+      const backupDialog = el('backupDialog');
+
       function renderRoute() {
         const route = window.location.hash;
         const inVault = route === '#vault';
@@ -1985,6 +2000,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         if (viewer.open) viewer.close();
         if (mockDialog.open) mockDialog.close();
         if (mockImageDialog.open) mockImageDialog.close();
+        if (backupDialog.open) backupDialog.close();
         window.scrollTo(0, 0);
         if (inMocks) refreshMocks();
         if (inVault) nextManualQuestion();
@@ -1992,7 +2008,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
 
       window.addEventListener('hashchange', renderRoute);
       window.EFP_PAGE_BACK = function () {
-        const dialog = [mockImageDialog, mockDialog, viewer].find(item => item.open);
+        const dialog = [backupDialog, mockImageDialog, mockDialog, viewer].find(item => item.open);
         if (dialog) dialog.close();
         else if (location.hash) location.replace(location.pathname + location.search + '#');
         else {
@@ -2274,19 +2290,86 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       });
 
       // Export / Import Backup
-      document.getElementById('exportBtn').addEventListener('click', async () => {
-        let mockResults;
-        try { mockResults = await readMocks(); }
-        catch { showToast('Mock storage unavailable. Exporting questions only.'); }
-        const payload = JSON.stringify({ syllabus, questions, mockResults, exportedAt: new Date().toISOString() }, null, 2);
-        const blob = new Blob([payload], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `questionvault_backup_${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        if (mockResults) showToast('Backup JSON downloaded!');
+      const exportButton = el('exportBtn');
+      const backupDownload = el('backupDownload');
+      const backupSave = el('backupSave');
+      const backupStatus = el('backupStatus');
+      let backupFile;
+
+      function releaseDownloadUrl(url) {
+        // Let the browser take ownership of the Blob before releasing its URL.
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      }
+
+      exportButton.addEventListener('click', async () => {
+        exportButton.disabled = true;
+        try {
+          const mockResults = await readMocks().catch(() => undefined);
+          const exportedAt = new Date().toISOString();
+          const payload = JSON.stringify({ syllabus, questions, mockResults, exportedAt }, null, 2);
+          const file = new File([payload], 'questionvault_backup_' + exportedAt.slice(0, 10) + '.json', { type: 'application/json' });
+          const onAndroid = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+          const link = onAndroid ? backupDownload : document.createElement('a');
+          link.href = URL.createObjectURL(file);
+          link.download = file.name;
+
+          if (onAndroid) {
+            // The next tap gives the picker or download a fresh user gesture.
+            backupFile = file;
+            el('backupWarning').hidden = mockResults !== undefined;
+            backupSave.hidden = typeof window.showSaveFilePicker !== 'function';
+            backupStatus.textContent = backupSave.hidden ? 'Tap Download JSON to save the backup.' : 'Choose where to save your JSON backup.';
+            backupDialog.showModal();
+          } else {
+            document.body.append(link);
+            try { link.click(); }
+            finally {
+              link.remove();
+              releaseDownloadUrl(link.href);
+            }
+            showToast(mockResults === undefined ? 'Mock storage unavailable. Questions-only download started.' : 'Backup download started.');
+          }
+        } catch {
+          showToast('Could not prepare the backup. Try exporting again.');
+        } finally {
+          exportButton.disabled = false;
+        }
+      });
+
+      el('backupClose').addEventListener('click', () => backupDialog.close());
+      backupDialog.addEventListener('close', () => {
+        const url = backupDownload.getAttribute('href');
+        if (url) releaseDownloadUrl(url);
+        backupDownload.removeAttribute('href');
+        backupFile = null;
+      });
+      backupDownload.addEventListener('click', () => {
+        backupStatus.textContent = 'Download requested. Check your Downloads folder.';
+      });
+
+      backupSave.addEventListener('click', async () => {
+        const file = backupFile;
+        if (!file) return;
+        backupSave.disabled = true;
+        let writer;
+        try {
+          const target = await window.showSaveFilePicker({
+            suggestedName: file.name,
+            startIn: 'downloads',
+            types: [{ description: 'JSON backup', accept: { 'application/json': ['.json'] } }]
+          });
+          writer = await target.createWritable();
+          await writer.write(file);
+          await writer.close();
+          if (backupFile === file) backupStatus.textContent = 'Backup saved to your device.';
+        } catch (error) {
+          if (writer) await writer.abort().catch(() => {});
+          if (backupFile === file && error.name !== 'AbortError') {
+            backupStatus.textContent = 'Could not save the backup. Try Download JSON.';
+          }
+        } finally {
+          backupSave.disabled = false;
+        }
       });
 
       document.getElementById('importInput').addEventListener('change', (e) => {
