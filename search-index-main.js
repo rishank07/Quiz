@@ -38,3 +38,22 @@ SEARCH_INDEX.push(
 {"title":"8. Microsoft Office","hi":"माइक्रोसॉफ्ट ऑफिस","url":"./Original%20Practice/Computer_PYQs.html?subject=Computer+PYQs&chapter=8.+Microsoft+Office","section":"Original Practice","breadcrumb":"Original Practice / Computer / PYQs","leaf":true}
 );
 SEARCH_INDEX.push({"title":"Obituaries 2026 Current Affairs / प्रमुख निधन 2026","url":"./Current%20Affairs/Topic%20Names/2026/Topic%20Wise/OBITUARIES2026.html","section":"Current Affairs","breadcrumb":"Current Affairs / 2026 / Topic Wise","leaf":true},{"title":"Obituaries 2026 Rapid Practice / प्रमुख निधन 2026 त्वरित अभ्यास","url":"./Current%20Affairs/Topic%20Names/Rapid%20Practice/2026/Topic%20Wise/Obituaries_2026_Current_Affairs_Rapid_Practice.html","section":"Current Affairs","breadcrumb":"Current Affairs / Rapid Practice / 2026 / Topic Wise","leaf":true});
+
+SEARCH_INDEX.push(
+  {
+    title: "AudioBooks",
+    hi: "ऑडियोबुक्स",
+    url: "./audiobooks/",
+    section: "AudioBooks",
+    breadcrumb: "Chapter-wise audio lessons with Hindi and English PDFs",
+    leaf: true
+  },
+  {
+    title: "QuestionVault & Mock Tracker",
+    hi: "प्रश्न वॉल्ट और मॉक ट्रैकर",
+    url: "./questionvault/",
+    section: "QuestionVault & Mock Tracker",
+    breadcrumb: "Saved questions and mock scores",
+    leaf: true
+  }
+);
