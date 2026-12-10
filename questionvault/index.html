@@ -133,6 +133,8 @@
     .qv-edit-practice { border-top: 1px solid var(--qv-border); padding-top: .6rem; }
     .qv-edit-practice label { margin-top: .6rem; }
     .qv-edit-practice summary, .qv-gallery-notes summary, .qv-history-card summary { cursor: pointer; }
+    .qv-backup-files summary { cursor: pointer; font-size: .875rem; font-weight: 600; }
+    .qv-backup-files .qv-mode { margin-top: .6rem; }
     .qv-backup-text { display: block; width: 100%; margin: .35rem 0 .6rem; padding: .55rem; border: 1px solid var(--qv-border); border-radius: .55rem; font: .85rem monospace; }
     .qv-toast { z-index: 80; }
     @media (max-width: 30rem) {
@@ -180,15 +182,10 @@
           <span class="hidden sm:inline">Gemini API</span>
           <span class="sm:hidden">API</span>
         </button>
-        <button id="exportBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition" title="Export backup JSON">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          <span class="hidden md:inline">Export</span>
+        <button type="button" id="exportBtn" class="qv-btn qv-header-home" aria-label="Backup &amp; Restore" aria-haspopup="dialog">
+          <span class="hidden sm:inline">Backup &amp; Restore</span>
+          <span class="sm:hidden">Backup</span>
         </button>
-        <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Import backup JSON">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span class="hidden md:inline">Import</span>
-          <input id="importInput" type="file" accept=".json" class="hidden" />
-        </label>
       </div>
     </div>
   </header>
@@ -197,8 +194,6 @@
     <div class="qv-home-intro">
       <h2>What are you studying today?</h2>
       <p>Reattempt saved questions and track your mock scores by exam.</p>
-      <p><button type="button" class="qv-btn" id="backupCodeHome">Backup &amp; Restore Code</button></p>
-      <p><a class="qv-btn" href="https://questionvault-one.vercel.app/" target="_blank" rel="noopener noreferrer">Export backup from previous site</a></p>
     </div>
     <div class="qv-home-grid">
       <a class="qv-home-card" href="#vault">
@@ -567,10 +562,19 @@
       </div>
     </div>
     <div id="backupInput" hidden>
-      <label for="restoreCode">Paste your QuestionVault backup code or one numbered part</label>
+      <label for="restoreCode">Paste a backup code, numbered part, or JSON backup text</label>
       <textarea id="restoreCode" rows="3" class="qv-backup-text" wrap="off" spellcheck="false" autocapitalize="off"></textarea>
       <button type="button" id="applyBackupCode" class="qv-btn qv-primary">Restore Code</button>
     </div>
+    <details id="backupFileOptions" class="qv-backup-files">
+      <summary>JSON file options</summary>
+      <div class="qv-mode">
+        <button type="button" id="backupFileImport" class="qv-btn">Import JSON file</button>
+        <button type="button" id="backupFileExport" class="qv-btn">Download JSON</button>
+        <a class="qv-btn" href="https://questionvault-one.vercel.app/" target="_blank" rel="noopener noreferrer">Export from previous site</a>
+      </div>
+      <input id="importInput" type="file" accept=".json,application/json" hidden>
+    </details>
   </dialog>
 
   <!-- Toast Container -->
@@ -2309,7 +2313,9 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       });
 
       // File backup in browsers, portable backup codes in the Android app.
-      const exportButton = el('exportBtn');
+      const backupFileOptions = el('backupFileOptions');
+      const backupFileExport = el('backupFileExport');
+      const importInput = el('importInput');
       const backupCreate = el('backupCreate');
       const backupPaste = el('backupPaste');
       const backupStatus = el('backupStatus');
@@ -2325,7 +2331,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       const partSize = 100_000;
       let backupSession;
 
-      if (android) exportButton.title = 'Backup & Restore Code';
+      backupFileExport.hidden = android;
 
       async function collectBackup() {
         const mockResults = await readMocks().catch(() => undefined);
@@ -2337,22 +2343,25 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         backupCode.value = restoreCode.value = backupStatus.textContent = '';
         backupCreate.disabled = backupPaste.disabled = applyBackupCode.disabled = false;
         backupOutput.hidden = backupInput.hidden = true;
+        backupFileOptions.open = false;
         backupDialog.showModal();
       }
 
-      el('backupCodeHome').addEventListener('click', openCodeDialog);
+      el('exportBtn').addEventListener('click', openCodeDialog);
+      el('backupFileImport').addEventListener('click', () => importInput.click());
       el('backupClose').addEventListener('click', () => backupDialog.close());
       backupDialog.addEventListener('close', () => {
         backupSession = null;
         backupCode.value = restoreCode.value = '';
       });
 
-      exportButton.addEventListener('click', async () => {
-        if (android) {
-          openCodeDialog();
-          return;
-        }
-        exportButton.disabled = true;
+      function reportBackupFile(message) {
+        if (backupDialog.open) backupStatus.textContent = message;
+        else showToast(message);
+      }
+
+      backupFileExport.addEventListener('click', async () => {
+        backupFileExport.disabled = true;
         try {
           const payload = await collectBackup();
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2366,11 +2375,11 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60_000);
           }
-          showToast(payload.mockResults === undefined ? 'Mock storage unavailable. Questions-only download started.' : 'Backup download started.');
+          reportBackupFile(payload.mockResults === undefined ? 'Mock storage unavailable. Questions-only download started.' : 'Backup download started.');
         } catch {
-          showToast('Could not prepare the backup. Try exporting again.');
+          reportBackupFile('Could not prepare the backup. Try exporting again.');
         } finally {
-          exportButton.disabled = false;
+          backupFileExport.disabled = false;
         }
       });
 
@@ -2430,7 +2439,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       backupPaste.addEventListener('click', () => {
         backupOutput.hidden = true;
         backupInput.hidden = false;
-        backupStatus.textContent = 'Paste the full code or a numbered part, then tap Restore Code.';
+        backupStatus.textContent = 'Paste your code or JSON backup text, then tap Restore Code.';
         restoreCode.focus();
       });
 
@@ -2495,7 +2504,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         try {
           const code = collectCodePart(restoreCode.value.trim());
           if (code === null) { restoreCode.value = ''; return; }
-          const parsed = await window.EFPBackupCode.decode(code);
+          const parsed = code.startsWith('{') ? JSON.parse(code) : await window.EFPBackupCode.decode(code);
           if (backupSession !== session || !backupDialog.open) return;
           const result = await restoreVaultBackup(parsed, true);
           if (backupSession !== session) return;
@@ -2510,14 +2519,14 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         }
       });
 
-      el('importInput').addEventListener('change', event => {
+      importInput.addEventListener('change', event => {
         const file = event.target.files[0];
         if (!file) return;
         event.target.value = '';
         const reader = new FileReader();
         reader.onload = async () => {
-          try { showToast(await restoreVaultBackup(JSON.parse(reader.result))); }
-          catch (error) { showToast(error.message || 'Invalid backup JSON file.'); }
+          try { reportBackupFile(await restoreVaultBackup(JSON.parse(reader.result))); }
+          catch (error) { reportBackupFile(error.message || 'Invalid backup JSON file.'); }
         };
         reader.readAsText(file);
       });
