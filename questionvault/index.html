@@ -1128,6 +1128,10 @@ ${practiceExtraction}`;
             throw new Error(signal.aborted ? 'Gemini timed out. Try again.' : 'Could not connect to Gemini. Try again.');
           }
           if (!response.ok) {
+            if (!key) {
+              const relayError = await response.json().catch(() => null);
+              if (typeof relayError?.error === 'string') throw new Error(relayError.error);
+            }
             const messages = { 400: 'Gemini rejected the request.', 401: 'Check your Gemini API key.', 403: 'Check your Gemini API key and access.', 413: 'Try extracting fewer images at once.', 429: 'Gemini quota is temporarily unavailable. Try again later.' };
             throw new Error(messages[response.status] || 'Gemini is temporarily unavailable. Try again.');
           }

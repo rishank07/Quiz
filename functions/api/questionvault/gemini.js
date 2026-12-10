@@ -1,9 +1,35 @@
-const geminiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
+const geminiModelBase = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const primaryModel = 'gemini-3.5-flash-lite';
+const fallbackModel = 'gemini-3.1-flash-lite';
 const maxBodyBytes = 19_000_000;
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
-function error(status, message) {
-  return Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } });
+function error(status, message, details = {}) {
+  return Response.json({ error: message, ...details }, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
+async function providerError(response) {
+  const upstream = await response.json().catch(() => null);
+  const reasons = Array.isArray(upstream?.error?.details) ? upstream.error.details.map(detail => detail?.reason) : [];
+  const messages = new Map([
+    ['API_KEY_INVALID', 'Google rejected the shared Gemini key.'],
+    ['API_KEY_HTTP_REFERRER_BLOCKED', 'The shared Gemini key is restricted to website requests.'],
+    ['API_KEY_IP_ADDRESS_BLOCKED', 'The shared Gemini key rejects requests from the server.'],
+    ['API_KEY_SERVICE_BLOCKED', 'The shared key does not allow the Gemini API.'],
+    ['SERVICE_DISABLED', 'The Gemini API is disabled for the shared key’s Google project.'],
+    ['BILLING_DISABLED', 'Google requires billing access for the shared key’s project.']
+  ]);
+  const reason = reasons.find(value => messages.has(value));
+  const generic = {
+    400: 'Gemini rejected the request.',
+    401: 'Google could not authenticate the shared Gemini key.',
+    403: 'Google denied Gemini access for the shared key.',
+    404: 'The Gemini models are unavailable to the shared key.',
+    429: 'Gemini quota is temporarily unavailable. Try again later.'
+  };
+  const status = [400, 429].includes(response.status) ? response.status : 424;
+  return error(status, messages.get(reason) || generic[response.status] || 'Gemini is temporarily unavailable. Try again.',
+    { providerStatus: response.status, ...(reason ? { providerReason: reason } : {}) });
 }
 
 async function readBody(request) {
@@ -71,20 +97,22 @@ export async function onRequest({ request, env }) {
     systemInstruction: { parts: [{ text: instruction }] }
   };
 
+  const options = {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout?.(55_000),
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify(upstreamBody)
+  };
   let response;
   try {
-    response = await fetch(geminiUrl, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(55_000),
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(upstreamBody)
-    });
+    response = await fetch(geminiModelBase + primaryModel + ':generateContent', options);
+    if (response.status === 404) {
+      await response.body?.cancel();
+      response = await fetch(geminiModelBase + fallbackModel + ':generateContent', options);
+    }
   } catch {
-    return error(502, 'Could not reach Gemini.');
+    return error(424, 'The server could not reach Gemini. Try again.', { providerStatus: 0 });
   }
-  if (!response.ok) {
-    const status = [400, 429].includes(response.status) ? response.status : 502;
-    return error(status, 'Gemini could not complete this request.');
-  }
+  if (!response.ok) return providerError(response);
   return new Response(response.body, {
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
   });
