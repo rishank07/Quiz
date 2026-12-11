@@ -135,8 +135,6 @@
     .qv-edit-practice { border-top: 1px solid var(--qv-border); padding-top: .6rem; }
     .qv-edit-practice label { margin-top: .6rem; }
     .qv-edit-practice summary, .qv-gallery-notes summary, .qv-history-card summary { cursor: pointer; }
-    .qv-backup-files summary { cursor: pointer; font-size: .875rem; font-weight: 600; }
-    .qv-backup-files .qv-mode { margin-top: .6rem; }
     .qv-backup-text { display: block; width: 100%; margin: .35rem 0 .6rem; padding: .55rem; border: 1px solid var(--qv-border); border-radius: .55rem; font: .85rem monospace; }
     .qv-toast { z-index: 80; }
     @media (max-width: 30rem) {
@@ -550,9 +548,12 @@
       <button type="button" id="backupClose" class="qv-btn">Close</button>
     </div>
     <div class="qv-mode">
-      <button type="button" id="backupCreate" class="qv-btn qv-primary">Create Backup Code</button>
-      <button type="button" id="backupPaste" class="qv-btn">Paste Backup Code</button>
+      <button type="button" id="backupCreate" class="qv-btn qv-primary" hidden>Create Backup Code</button>
+      <button type="button" id="backupFileExport" class="qv-btn qv-primary">Export JSON</button>
+      <button type="button" id="backupFileImport" class="qv-btn">Import JSON File</button>
+      <button type="button" id="backupPaste" class="qv-btn">Import Backup Code</button>
     </div>
+    <input id="importInput" type="file" accept=".json,application/json" hidden>
     <p id="backupStatus" role="status" class="text-sm text-slate-600"></p>
     <div id="backupOutput" hidden>
       <label for="backupCode">Backup code <span id="backupPartNumber"></span></label>
@@ -568,14 +569,6 @@
       <textarea id="restoreCode" rows="3" class="qv-backup-text" wrap="off" spellcheck="false" autocapitalize="off"></textarea>
       <button type="button" id="applyBackupCode" class="qv-btn qv-primary">Restore Code</button>
     </div>
-    <details id="backupFileOptions" class="qv-backup-files">
-      <summary>JSON file options</summary>
-      <div class="qv-mode">
-        <button type="button" id="backupFileImport" class="qv-btn">Import JSON file</button>
-        <button type="button" id="backupFileExport" class="qv-btn">Download JSON</button>
-      </div>
-      <input id="importInput" type="file" accept=".json,application/json" hidden>
-    </details>
   </dialog>
 
   <!-- Toast Container -->
@@ -2313,8 +2306,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
         showToast('Sample questions cleared.');
       });
 
-      // File backup in browsers, portable backup codes in the Android app.
-      const backupFileOptions = el('backupFileOptions');
+      // File export in browsers and Windows, code creation in the Android app.
       const backupFileExport = el('backupFileExport');
       const importInput = el('importInput');
       const backupCreate = el('backupCreate');
@@ -2327,12 +2319,21 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       const applyBackupCode = el('applyBackupCode');
       const previousPart = el('backupPreviousPart');
       const nextPart = el('backupNextPart');
-      const android = navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
       // Keep each copy well below Android's clipboard transaction budget.
       const partSize = 100_000;
       let backupSession;
 
-      backupFileExport.hidden = android;
+      function isAndroidAppContext() {
+        const userAgent = navigator.userAgent || '';
+        if (navigator.userAgentData?.platform !== 'Android' && !/Android/i.test(userAgent)) return false;
+        try {
+          // The home page remembers app launches after the package referrer is lost.
+          if (sessionStorage.getItem('efp_android_app_context_v1') === '1') return true;
+        } catch (_) {}
+        return /^android-app:\/\/com\.examfusionprep\.app(?:\/|$)/i.test(document.referrer)
+          || /;\s*wv\)/i.test(userAgent)
+          || window.matchMedia('(display-mode: standalone)').matches;
+      }
 
       async function collectBackup() {
         const mockResults = await readMocks().catch(() => undefined);
@@ -2340,11 +2341,13 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       }
 
       function openCodeDialog() {
+        const androidApp = isAndroidAppContext();
+        backupCreate.hidden = !androidApp;
+        backupFileExport.hidden = androidApp;
         backupSession = { parts: [], index: 0 };
         backupCode.value = restoreCode.value = backupStatus.textContent = '';
         backupCreate.disabled = backupPaste.disabled = applyBackupCode.disabled = false;
         backupOutput.hidden = backupInput.hidden = true;
-        backupFileOptions.open = false;
         backupDialog.showModal();
       }
 
@@ -2362,6 +2365,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       }
 
       backupFileExport.addEventListener('click', async () => {
+        if (backupFileExport.hidden) return;
         backupFileExport.disabled = true;
         try {
           const payload = await collectBackup();
@@ -2399,6 +2403,7 @@ Return JSON fields {"question_text":"","options":[],"answer_index":null,"needs_d
       }
 
       backupCreate.addEventListener('click', async () => {
+        if (backupCreate.hidden || !backupDialog.open) return;
         const session = backupSession;
         backupCreate.disabled = backupPaste.disabled = true;
         backupOutput.hidden = backupInput.hidden = true;
