@@ -10,7 +10,7 @@
     gtag("js", new Date());
     gtag("config", "G-Q1WNRY8ECV");
   </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#070a13">
   <meta name="description" content="ExamFusion Prep Editorial English: daily editorial PDF reading links and exam-focused English practice resources.">
   <link rel="canonical" href="https://examfusionprep.com/Editorial/">
@@ -49,8 +49,7 @@
     .entry{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
     .metadata{font-size:12px;color:var(--gold);font-weight:750;letter-spacing:.02em}
     .entry h2{font-size:19px;line-height:1.35;margin:7px 0 3px}
-    .entry p{color:var(--muted);font-size:13px;margin:0}
-    .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;color:#171609;background:var(--gold);font-weight:800;padding:10px 15px;border-radius:10px;font-size:14px;white-space:nowrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;color:#171609;background:var(--gold);border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:800;padding:10px 15px;border-radius:10px;white-space:nowrap}
     .btn:hover{filter:brightness(1.07)}
     .empty{padding:32px 20px;text-align:center}
     .empty h2{font-size:20px;margin:0 0 7px}
@@ -59,43 +58,115 @@
     .folder a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
     footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding:23px 0 35px}
     @media(max-width:550px){.top{align-items:flex-start}.entry .btn{width:100%}.toolbar input{min-width:100%}main{padding-top:25px}}
+
+    html.editorial-reading{overflow:hidden}
+    .pdf-reader:not([hidden]){
+      position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg);
+      padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .pdf-toolbar{
+      display:grid;align-items:center;min-height:70px;padding-inline:9rem;
+      border-bottom:1px solid var(--line);text-align:center;
+    }
+    .pdf-toolbar h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+    .pdf-reader iframe{display:block;flex:1 1 0;min-height:0;width:100%;border:0}
+    html.editorial-reading #efp-move-top-button{display:none!important}
+    html.editorial-reading button#efp-app-back-button,
+    html.editorial-reading a#efp-home-button{top:calc(env(safe-area-inset-top) + 12px)!important;bottom:auto!important}
+    @media(max-width:1199px){
+      .pdf-toolbar{min-height:56px;padding-inline:58px}
+      .pdf-toolbar h2{font-size:14px}
+      html.editorial-reading button#efp-app-back-button,
+      html.editorial-reading a#efp-home-button{top:calc(env(safe-area-inset-top) + 6px)!important}
+    }
   </style>
   <script defer src="/back-parent-map.js?v=20260906hier1"></script>
   <script defer src="/back-nav.js?v=20261007searchaudit1"></script>
   <script defer src="/home-nav.js?v=20260906nav2"></script>
 </head>
 <body>
-  <header><div class="wrap top">
-    <a class="brand" href="/">Exam<span>Fusion</span> Prep</a>
-    <nav aria-label="Section navigation">
-      <a href="/">⌂ Home</a><a href="/Mapping/">🗺 Map Practice</a>
-    </nav>
-  </div></header>
-  <main class="wrap">
-    <div class="eyebrow">Reading &amp; English Improvement</div>
-    <h1>Editorial English</h1>
-    <p class="hi" lang="hi">एडिटोरियल रीडिंग और इंग्लिश प्रैक्टिस</p>
-    <p class="lede">Find editorial study PDFs, build vocabulary, and improve reading comprehension for competitive exams. PDF links open in Google Drive; no PDFs are stored on this website.</p>
-    <div class="folder" id="folder">📁 <a id="folderLink" href="#" target="_blank" rel="noopener noreferrer">Open Editorial Drive Folder</a></div>
-    <div class="toolbar">
-      <input id="search" type="search" autocomplete="off" placeholder="Search by title, date or newspaper" aria-label="Search editorial PDFs">
-      <span class="count" id="count" aria-live="polite">Loading editorials…</span>
-    </div>
-    <section id="list" class="grid" aria-label="Editorial PDF links">
-      <div class="empty">Loading PDF links…</div>
-    </section>
-  </main>
-  <footer><div class="wrap">© ExamFusion Prep · Editorial links open on Google Drive. Read or share documents only with appropriate permissions.</div></footer>
+  <div id="editorialCatalogue">
+    <header><div class="wrap top">
+      <a class="brand" href="/">Exam<span>Fusion</span> Prep</a>
+      <nav aria-label="Section navigation">
+        <a href="/">⌂ Home</a><a href="/Mapping/">🗺 Map Practice</a>
+      </nav>
+    </div></header>
+    <main class="wrap">
+      <div class="eyebrow">Reading &amp; English Improvement</div>
+      <h1>Editorial English</h1>
+      <p class="hi" lang="hi">एडिटोरियल रीडिंग और इंग्लिश प्रैक्टिस</p>
+      <p class="lede">Read editorial PDFs, build vocabulary, and improve reading comprehension for competitive exams.</p>
+      <div class="folder" id="folder">📁 <a id="folderLink" href="#" target="_blank" rel="noopener noreferrer">Open Editorial Drive Folder</a></div>
+      <div class="toolbar">
+        <input id="search" type="search" autocomplete="off" placeholder="Search by title, date or newspaper" aria-label="Search editorial PDFs">
+        <span class="count" id="count" aria-live="polite">Loading editorials…</span>
+      </div>
+      <section id="list" class="grid" aria-label="Editorial PDF links">
+        <div class="empty">Loading PDF links…</div>
+      </section>
+    </main>
+    <footer><div class="wrap">© ExamFusion Prep · Read or share documents only with appropriate permissions.</div></footer>
+  </div>
+  <section class="pdf-reader" id="pdfReader" aria-labelledby="pdfTitle" hidden>
+    <div class="pdf-toolbar"><h2 id="pdfTitle" tabindex="-1"></h2></div>
+  </section>
   <script>
     (function(){
       "use strict";
       var list=document.getElementById("list"), count=document.getElementById("count"), search=document.getElementById("search");
+      var catalogue=document.getElementById("editorialCatalogue");
+      var reader=document.getElementById("pdfReader"), pdfTitle=document.getElementById("pdfTitle");
       var items=[];
+      var frame, readerOpener;
       function driveUrl(value){
         try{
           var u=new URL(value);
           return u.protocol==="https:" && (u.hostname==="drive.google.com" || u.hostname==="docs.google.com") ? u.href : null;
         }catch(_){return null;}
+      }
+      function drivePreview(value){
+        var link=driveUrl(value);
+        if(!link)return null;
+        var url=new URL(link);
+        if(url.hostname!=="drive.google.com")return null;
+        var file=url.pathname.match(/^\/file\/d\/([\w-]+)(?:\/|$)/);
+        var id=file ? file[1] : /^\/(?:open|uc)$/.test(url.pathname) && url.searchParams.get("id");
+        if(!id || !/^[\w-]+$/.test(id))return null;
+        var preview=new URL("https://drive.google.com/file/d/"+id+"/preview");
+        var resourceKey=url.searchParams.get("resourcekey");
+        if(resourceKey)preview.searchParams.set("resourcekey",resourceKey);
+        return preview.href;
+      }
+      function syncReader(){
+        var preview=history.state && history.state.editorialPdf;
+        var item=items.find(function(it){return it.preview===preview;});
+        if(!item){
+          if(reader.hidden)return;
+          frame.remove();
+          frame=null;
+          reader.hidden=true;
+          catalogue.inert=false;
+          document.documentElement.classList.remove("editorial-reading");
+          delete window.EFP_PAGE_BACK;
+          if(readerOpener && readerOpener.isConnected)readerOpener.focus({preventScroll:true});
+          return;
+        }
+        if(frame && frame.src===item.preview)return;
+        if(frame)frame.remove();
+        pdfTitle.textContent=item.title;
+        frame=document.createElement("iframe");
+        frame.title=item.title+" PDF";
+        frame.src=item.preview;
+        catalogue.inert=true;
+        reader.hidden=false;
+        document.documentElement.classList.add("editorial-reading");
+        window.EFP_PAGE_BACK=function(){
+          history.back();
+          return true;
+        };
+        reader.append(frame);
+        pdfTitle.focus({preventScroll:true});
       }
       function clear(){while(list.firstChild)list.removeChild(list.firstChild);}
       function empty(title,message){
@@ -118,10 +189,16 @@
           var details=document.createElement("div");
           var meta=document.createElement("div");meta.className="metadata";meta.textContent=[it.date,it.source].filter(Boolean).join("  ·  ");
           var heading=document.createElement("h2");heading.textContent=it.title;
-          var hint=document.createElement("p");hint.textContent="PDF on Google Drive";
-          details.append(meta,heading,hint);
-          var link=document.createElement("a");link.className="btn";link.href=it.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open PDF ↗";link.setAttribute("aria-label","Open "+it.title+" PDF in Google Drive");
-          article.append(details,link);list.append(article);
+          details.append(meta,heading);
+          var button=document.createElement("button");
+          button.type="button";button.className="btn";button.textContent="Open PDF";
+          button.setAttribute("aria-label","Open PDF: "+it.title);
+          button.addEventListener("click",function(){
+            readerOpener=button;
+            history.pushState(Object.assign({},history.state,{editorialPdf:it.preview}),"");
+            syncReader();
+          });
+          article.append(details,button);list.append(article);
         });
       }
       // Installed Android/Windows PWAs and browsers can keep an older worker.
@@ -140,6 +217,7 @@
         }).catch(function(){});
       }
       search.addEventListener("input",render);
+      window.addEventListener("popstate",syncReader);
       fetch("./links.json",{cache:"no-store"}).then(function(res){
         if(!res.ok)throw new Error("Unable to fetch links");
         return res.json();
@@ -150,11 +228,12 @@
           document.getElementById("folder").style.display="block";
         }
         items=(Array.isArray(data.entries)?data.entries:[]).filter(function(it){
-          return it && typeof it.title==="string" && driveUrl(it.url);
+          return it && typeof it.title==="string";
         }).map(function(it){
-          return {date:String(it.date||""),source:String(it.source||""),title:it.title,url:driveUrl(it.url)};
-        }).sort(function(a,b){return b.date.localeCompare(a.date)});
+          return {date:String(it.date||""),source:String(it.source||""),title:it.title,preview:drivePreview(it.url)};
+        }).filter(function(it){return it.preview;}).sort(function(a,b){return b.date.localeCompare(a.date)});
         render();
+        syncReader();
       }).catch(function(){
         count.textContent="Unable to load editorial links";
         empty("Editorial links temporarily unavailable","Please refresh the page or try again.");
