@@ -273,6 +273,11 @@ dialog .note-status { font-size: .8rem; margin-bottom: 0; }
 body.focus-reader { overflow: hidden; }
 .focus-reader .pdf-panel { position: fixed; inset: 0 0 var(--dock-height,76px) 0; z-index: 6; border: 0; border-radius: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .focus-reader .pdf-canvas { flex: 1 1 0; min-height: 0; height: auto; }
+/* The shared desktop Back and Home buttons sit in the viewport corners. */
+@media (min-width: 1200px) {
+  .bar-inner { padding-inline: max(3rem, calc(9rem - max(0px, (100% - 1360px) / 2))); }
+  .focus-reader .pdf-toolbar { min-height: 70px; padding-inline: 9rem; }
+}
 @media (max-width: 1199px) {
   .focus-reader .pdf-toolbar { min-height: 56px; padding: 6px 58px; flex-wrap: nowrap; justify-content: center; }
   html:has(body.focus-reader) #efp-app-back-button,
