@@ -145,6 +145,35 @@
       hiPdfSize: '35 KB',
     },
 
+    // PREAMBLE & FEATURES OF CONSTITUTION (3)
+    {
+      id: 'pol-ch3-01',
+      subjectId: 'polity',
+      part: 'Part 01',
+      title: 'Preamble, Expert Quotes & JELF',
+      audioId: '1yf2aggbGxOltSOZBVyVOSvqWpyN_lYi0',
+      enPdfId: '1bgmF-br0OYdG9JlL7tBDxBdlQk0VU9oj',
+      hiPdfId: '1kALbokhpcYc1GSggKA4fEcgHi7QbWO-3',
+    },
+    {
+      id: 'pol-ch3-02',
+      subjectId: 'polity',
+      part: 'Part 02',
+      title: '42nd Amendment, Case Laws & Features',
+      audioId: '1Tvk8AVn9H1rhuvXtvTYiM2tRNc4RXsed',
+      enPdfId: '18jIl0qEKyexAVxzxesmqoEngaRHcrEKp',
+      hiPdfId: '1kXAcATVlJLQ474Cj804LwWahBAA2VYye',
+    },
+    {
+      id: 'pol-ch3-03',
+      subjectId: 'polity',
+      part: 'Part 03',
+      title: 'Exam Traps & Quick Recall',
+      audioId: '1PMrJXKAhVhRFPUgQPQQUh0Pwxwl-faGx',
+      enPdfId: '1VypC-zQCeb19N5fRXObRWZHZqV4RsbU3',
+      hiPdfId: '1w0MO-7UER488e8O3TZuSFRzS7Ur0L1Cl',
+    },
+
     // HISTORY (3)
     {
       id: 'his-01',
@@ -234,6 +263,35 @@
       enPdfSize: '22 KB',
       hiPdfId: '1GpyNDmTK8FXhWyr6MD6cQkbPozWrOmJP',
       hiPdfSize: '31 KB',
+    },
+
+    // THE REVOLT OF 1857 (3)
+    {
+      id: 'his-ch3-01',
+      subjectId: 'history',
+      part: 'Part 01',
+      title: 'Overview, Causes & Outbreak of 1857',
+      audioId: '1nokjsH6nlfBEagO3ZsYbOdDOFr1sM8gO',
+      enPdfId: '13PLI9SUeL3WCn6DaSXAafcqh51SpU724',
+      hiPdfId: '1iAJS3fanmRAxsyAU0q-yXuNNLUcK-mpd',
+    },
+    {
+      id: 'his-ch3-02',
+      subjectId: 'history',
+      part: 'Part 02',
+      title: 'Revolt Centres, Leaders & Reasons for Failure',
+      audioId: '14vis6j9fp3s15FYmSEyRsrZntJESC0lb',
+      enPdfId: '1Y_hyeT-FGIBlag2vqb5MLIiKpd-x6Uu2',
+      hiPdfId: '1DWHMHffwLtDgu3ZO_iwIenYw-Hhlx8x8',
+    },
+    {
+      id: 'his-ch3-03',
+      subjectId: 'history',
+      part: 'Part 03',
+      title: 'Historians, Act of 1858 & Exam Traps',
+      audioId: '1qJtpFrDMFFJDjUkwYgIrPQsa-1QGw79E',
+      enPdfId: '1zJcr8R4oPeyoJ58lVpXH3y9Ti5eOjlLm',
+      hiPdfId: '1xnLh0FY3Ejcg10fmBRZa_j75-KugI5G3',
     },
 
     // SCIENCE - BIOLOGY (4)
@@ -326,6 +384,44 @@
       enPdfSize: '23 KB',
       hiPdfId: '1nUnJAJB_oytLJXmP5eaPG89jz4Z0bsLQ',
       hiPdfSize: '36 KB',
+    },
+
+    // ANIMAL WORLD (4)
+    {
+      id: 'sci-ch3-01',
+      subjectId: 'science',
+      part: 'Part 01',
+      title: 'Introduction & Non-Chordata I',
+      audioId: '1a_ausVGp4hr4V2fy8kaKTvsETlOEGMFX',
+      enPdfId: '1Sgchj_f-ex5Xqy0YCdllF544xpMoqhJe',
+      hiPdfId: '1SH05gvEonQdJSsVusYCt7hsEvAbyWSWR',
+    },
+    {
+      id: 'sci-ch3-02',
+      subjectId: 'science',
+      part: 'Part 02',
+      title: 'Non-Chordata II',
+      audioId: '1_cHBwBRRkYNF_KCa6e7ADHOkehA6RFfI',
+      enPdfId: '1Tg0_FPsA85aynxrlfl3r5aS8W0nww1UN',
+      hiPdfId: '1mGx9G6sXbI5R-TBhuQ_krViyxrj7BfcP',
+    },
+    {
+      id: 'sci-ch3-03',
+      subjectId: 'science',
+      part: 'Part 03',
+      title: 'Chordata, Fishes, Amphibia & Reptilia',
+      audioId: '1kTyCOF0zK4Q7zwch5wFi96wFM3BKDgQS',
+      enPdfId: '1T4QKkHd19pqQP5w7IFbWO8rGi594bKI8',
+      hiPdfId: '1B075F-59xqza-EN4zLYVwdqFsqf7kEwT',
+    },
+    {
+      id: 'sci-ch3-04',
+      subjectId: 'science',
+      part: 'Part 04',
+      title: 'Aves, Mammalia & Master Tables',
+      audioId: '1tE7jUWt2JIqgDgrW9K_XK2Ojr9NYphJ2',
+      enPdfId: '1u7B5z_1HDD2ygQy7T4X6uXkQt9dKg0Hb',
+      hiPdfId: '1LHPuJE70vmDWdAoNG4HK8TxTZnlRLyRZ',
     },
 
     // SUMMITS (10)

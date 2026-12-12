@@ -559,7 +559,7 @@ body.focus-reader { overflow: hidden; }
     <p id="notesStatus" class="note-status" role="status">Notes save on this device.</p>
   </dialog>
   <div class="sr" id="announce" aria-live="polite"></div>
-  <script src="/audiobooks/library.js"></script>
+  <script src="/audiobooks/library.js?v=20261212ch3"></script>
   <script>
     const audioBooks = window.EFPAudioBooks;
     const { subjects: SUBJECTS, lessons: LESSONS } = audioBooks;
@@ -593,6 +593,14 @@ body.focus-reader { overflow: hidden; }
               subjectId: 'polity',
               driveId: '1uzniyPxtL9QvvUVRE8xraSzMyluPzglx',
               lessonIds: ['pol-ch2-01', 'pol-ch2-02', 'pol-ch2-03']
+            },
+            {
+              id: 'polity-ch3',
+              name: '3. Preamble & Features of Constitution',
+              kind: 'Chapter',
+              subjectId: 'polity',
+              driveId: '1KK9Q9zgV4scGqb7InPMHfzPHF1i1iG_G',
+              lessonIds: ['pol-ch3-01', 'pol-ch3-02', 'pol-ch3-03']
             }
           ]
         },
@@ -626,6 +634,14 @@ body.focus-reader { overflow: hidden; }
                   subjectId: 'history',
                   driveId: '1DvfLqbac0q63tO_kNuY8ru2BwgFZUXoH',
                   lessonIds: ['his-ch2-01', 'his-ch2-02', 'his-ch2-03', 'his-ch2-04']
+                },
+                {
+                  id: 'history-modern-ch3',
+                  name: '3. The Revolt of 1857',
+                  kind: 'Chapter',
+                  subjectId: 'history',
+                  driveId: '1mN8JA1t1ObrchUAv_CIfQicByWpE_gOP',
+                  lessonIds: ['his-ch3-01', 'his-ch3-02', 'his-ch3-03']
                 }
               ]
             }
@@ -661,6 +677,14 @@ body.focus-reader { overflow: hidden; }
                   subjectId: 'science',
                   driveId: '1uBX11dVoBS2trJkRLSa79_rbrkaHCS1j',
                   lessonIds: ['sci-ch2-01', 'sci-ch2-02', 'sci-ch2-03']
+                },
+                {
+                  id: 'science-biology-ch3',
+                  name: '3. Animal World',
+                  kind: 'Chapter',
+                  subjectId: 'science',
+                  driveId: '1HzVJMJIowpKEoofHixn9mC7We579cdLk',
+                  lessonIds: ['sci-ch3-01', 'sci-ch3-02', 'sci-ch3-03', 'sci-ch3-04']
                 }
               ]
             }
@@ -1014,7 +1038,8 @@ body.focus-reader { overflow: hidden; }
     const id = hindi ? active.hiPdfId : active.enPdfId;
     $('openPdf').href = driveViewUrl(id);
     $('downloadPdf').href = driveDownloadUrl(id);
-    $('pdfMeta').textContent = `${label} · ${hindi ? active.hiPdfSize : active.enPdfSize}`;
+    const size = hindi ? active.hiPdfSize : active.enPdfSize;
+    $('pdfMeta').textContent = size ? `${label} · ${size}` : label;
     clearTimeout(pdfWait);
     pdfEditions.forEach((iframe, lang) => { iframe.hidden = lang !== language; });
     if (!navigator.onLine) { showPdfStatus('Connect to the internet to load this PDF.',true); return; }
@@ -1095,7 +1120,7 @@ body.focus-reader { overflow: hidden; }
     $('lessonTitle').textContent = active.title;
     $('chapterName').textContent = chapter.name.replace(/^\d+\.\s*/, '');
     $('listeningTitle').textContent = active.title;
-    $('audioMeta').textContent = `M4A · ${active.audioSize}`;
+    $('audioMeta').textContent = active.audioSize ? `M4A · ${active.audioSize}` : 'M4A';
     $('openAudio').href = $('openAudioSmall').href = driveViewUrl(active.audioId);
     $('downloadAudio').href = driveDownloadUrl(active.audioId);
     $('chapterFolder').href = driveFolderUrl(chapter.driveId);
