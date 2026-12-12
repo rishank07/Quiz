@@ -308,24 +308,19 @@ def pdf_reader_routes():
     return routes
 
 
-def publish_computer_pyq_scripts(output):
-    practice = output / "Original Practice"
-    # Installed service workers can pin the shared runtime path to an older
-    # app-shell revision even when a page requests a different query string.
-    for filename, basename, pages in (
-        ("original-practice.js", "computer-pyq-runtime", ("Computer_PYQs.html",)),
-        ("computer-pyq-bank.js", "computer-pyq-bank", ("Computer_PYQs.html", "Mixed_Practice.html")),
-    ):
-        script = (practice / filename).read_bytes()
-        script_url = f"/_cf-assets/{basename}-{digest(script)[:16]}.js"
-        pattern = r'(?<=src=")\./' + re.escape(filename) + r'(?:\?[^"]*)?(?=")'
-        for name in pages:
-            page = practice / name
-            updated, count = re.subn(pattern, script_url, page.read_text(encoding="utf-8"))
-            if count != 1:
-                raise ValueError(f"{name} must reference one {filename} script")
-            write(page, updated)
-        write(output / script_url.lstrip("/"), script)
+def publish_versioned_script(output, filename, basename, source_url, pages):
+    # A new path bypasses older service workers that ignore query strings.
+    script = (output / filename).read_bytes()
+    script_url = f"/_cf-assets/{basename}-{digest(script)[:16]}.js"
+    pattern = r'(?<=src=")' + re.escape(source_url) + r'(?:\?[^"]*)?(?=")'
+    for name in pages:
+        page = output / name
+        updated, count = re.subn(pattern, script_url, page.read_text(encoding="utf-8"))
+        if count != 1:
+            raise ValueError(f"{name} must reference one {filename} script")
+        write(page, updated)
+    write(output / script_url.lstrip("/"), script)
+    return script_url
 
 
 def build(output):
@@ -449,7 +444,15 @@ def build(output):
     rapid_runtime = (output / "rapid-practice-deeplink.js").read_bytes()
     rapid_script_url = "/_cf-assets/rapid-practice-" + digest(rapid_runtime)[:16] + ".js"
     write(output / rapid_script_url.lstrip("/"), rapid_runtime)
-    publish_computer_pyq_scripts(output)
+    publish_versioned_script(output, "Original Practice/original-practice.js",
+                             "computer-pyq-runtime", "./original-practice.js",
+                             ("Original Practice/Computer_PYQs.html",))
+    publish_versioned_script(output, "Original Practice/computer-pyq-bank.js",
+                             "computer-pyq-bank", "./computer-pyq-bank.js",
+                             ("Original Practice/Computer_PYQs.html", "Original Practice/Mixed_Practice.html"))
+    audiobook_script_url = publish_versioned_script(output, "audiobooks/library.js",
+                                                    "audiobooks-library", "/audiobooks/library.js",
+                                                    ("audiobooks/index.html", "all-bookmarks.html", "backup-restore.html"))
     practice_navigation = (ROOT / "Original Practice/practice-navigation.js").read_text(encoding="utf-8")
     curated_catalog = json.loads((ROOT / "tools/data/ca-curated-options-20261104.json").read_text())
     delivered = set()
@@ -474,6 +477,7 @@ def build(output):
     if count != 1:
         raise ValueError("Service-worker Pages route configuration was not found")
     worker = worker.replace("const APP_SHELL = [", 'const APP_SHELL = [\n  "' + pdf_runtime_url + '",\n  "/cf-open-pdf.js",\n  "/open-original-pdf.html",', 1)
+    worker = worker.replace('"/audiobooks/library.js"', f'"{audiobook_script_url}"', 1)
     worker = worker.replace('if (url.pathname === "/owner-debug.js" ||',
                             'if (url.pathname === "/cf-pdf-assets.js" ||\n'
                             '      url.pathname === "/cf-open-pdf.js" ||\n'
